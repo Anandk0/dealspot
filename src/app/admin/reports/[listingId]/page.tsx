@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Ban, ShieldCheck, Flag, MapPin, Phone, Mail, EyeOff, AlertTriangle, Package, User } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -93,7 +93,7 @@ export default function ReportedOwnerPage() {
   if (guardLoading || loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <LeafLoader className=" text-muted-foreground" size={32} />
+        <LoadingBlock />
       </div>
     );
   }

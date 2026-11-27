@@ -1,0 +1,116 @@
+/* Deal Spot Connect: splash screen + leaf loaders */
+:root{
+  --ds-green:#57B759;      /* splash background */
+  --ds-leaf-1:#1E6A1C;     /* dark leaf */
+  --ds-leaf-2:#4C9A2A;     /* mid leaf */
+  --ds-leaf-3:#8CC63F;     /* lime leaf */
+}
+
+/* ---------- 1. Splash screen (first load) ---------- */
+.ds-splash{
+  position:fixed; inset:0; z-index:99999;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--ds-green); color:#0B1F0B; text-align:center;
+  transition:opacity .5s ease, visibility 0s linear .5s;
+}
+.ds-splash.is-done{opacity:0; visibility:hidden; pointer-events:none}
+.ds-splash__inner{
+  display:flex; flex-direction:column; align-items:center;
+  transition:transform .5s cubic-bezier(.4,0,.2,1);
+}
+.ds-splash.is-done .ds-splash__inner{transform:scale(1.08)}
+
+.ds-splash__badge{position:relative; width:128px; height:128px; margin-bottom:20px}
+.ds-splash__logo{
+  position:relative; display:block; width:100%; height:100%;
+  border-radius:50%; object-fit:cover;
+  box-shadow:0 10px 28px rgba(8,45,10,.28);
+  animation:ds-pop .7s cubic-bezier(.34,1.56,.64,1) .3s both,
+            ds-breathe 2.8s ease-in-out 1.5s infinite;
+}
+.ds-splash__ring{position:absolute; inset:-12px; width:152px; height:152px; overflow:visible}
+.ds-splash__ring circle{
+  fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round;
+  stroke-dasharray:50 50; stroke-dashoffset:0; opacity:.6;
+  animation:ds-draw .75s cubic-bezier(.5,0,.2,1) both;
+}
+.ds-splash__ripple{
+  position:absolute; inset:0; border-radius:50%;
+  border:2px solid #fff; opacity:0;
+  animation:ds-ripple 1.2s ease-out .8s both;
+}
+
+.ds-splash__name{
+  margin:0; padding-bottom:.1em; overflow:hidden;
+  display:flex; gap:.28em;
+  font-size:36px; font-weight:700; line-height:1.15; letter-spacing:-.01em;
+}
+.ds-splash__name span{display:inline-block; animation:ds-rise .6s cubic-bezier(.2,.8,.2,1) .85s both}
+.ds-splash__name span + span{animation-delay:.97s}
+.ds-splash__kn{margin:4px 0 0; font-size:22px; line-height:1.4; animation:ds-fade-up .5s ease-out 1.2s both}
+.ds-splash__tag{margin:8px 0 0; font-size:16px; line-height:1.4; animation:ds-fade-up .5s ease-out 1.35s both}
+.ds-splash__loader{margin-top:40px; animation:ds-fade-up .5s ease-out 1.55s both}
+
+@keyframes ds-draw{from{stroke-dashoffset:50; opacity:1} to{stroke-dashoffset:0; opacity:.6}}
+@keyframes ds-pop{from{transform:scale(.6); opacity:0} to{transform:scale(1); opacity:1}}
+@keyframes ds-breathe{0%,100%{transform:scale(1)} 50%{transform:scale(1.035)}}
+@keyframes ds-ripple{from{transform:scale(1); opacity:.75} to{transform:scale(1.9); opacity:0}}
+@keyframes ds-rise{from{transform:translateY(110%)} to{transform:translateY(0)}}
+@keyframes ds-fade-up{from{transform:translateY(10px); opacity:0} to{transform:translateY(0); opacity:1}}
+
+/* ---------- 2. Leaf loader (replaces the circle spinner) ---------- */
+.ds-loader{display:inline-block; width:40px; height:40px; line-height:0; vertical-align:middle}
+.ds-loader svg{display:block; width:100%; height:100%; overflow:visible}
+.ds-loader--sm{width:24px; height:24px}
+.ds-loader--lg{width:64px; height:64px}
+.ds-loader__spin{transform-origin:0 0; animation:ds-spin 2.4s linear infinite}
+.ds-loader__leaf{transform-origin:0 -3px; animation:ds-leaf 1.2s ease-in-out infinite}
+.ds-loader__spin g:nth-child(1) .ds-loader__leaf{fill:var(--ds-leaf-1)}
+.ds-loader__spin g:nth-child(2) .ds-loader__leaf{fill:var(--ds-leaf-2); animation-delay:-.8s}
+.ds-loader__spin g:nth-child(3) .ds-loader__leaf{fill:var(--ds-leaf-3); animation-delay:-.4s}
+/* white leaves, for green or dark backgrounds */
+.ds-loader--white .ds-loader__spin g .ds-loader__leaf{fill:#fff}
+
+@keyframes ds-spin{to{transform:rotate(360deg)}}
+@keyframes ds-leaf{0%,100%{transform:scale(.68); opacity:.5} 50%{transform:scale(1); opacity:1}}
+
+/* ---------- 3. Small leaves for buttons and inline text ---------- */
+.ds-leaves{display:inline-block; width:2.75em; height:1em; vertical-align:-.12em; overflow:visible}
+.ds-leaves path{
+  fill:currentColor; transform-box:fill-box; transform-origin:50% 100%;
+  animation:ds-hop 1s ease-in-out infinite;
+}
+.ds-leaves path:nth-child(2){animation-delay:.15s}
+.ds-leaves path:nth-child(3){animation-delay:.3s}
+@keyframes ds-hop{
+  0%,60%,100%{transform:translateY(0) rotate(0); opacity:.5}
+  30%{transform:translateY(-4px) rotate(14deg); opacity:1}
+}
+
+/* ---------- 4. Loading block for a page or a section ---------- */
+.ds-loading{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; min-height:160px; color:#35523A; font-size:14px;
+}
+/* cover a section: the parent needs position:relative */
+.ds-loading--cover{position:absolute; inset:0; z-index:10; min-height:0; background:rgba(255,255,255,.85)}
+/* cover the whole page */
+.ds-loading--page{position:fixed; inset:0; z-index:9999; min-height:0; background:rgba(255,255,255,.9)}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  .ds-splash *, .ds-splash{animation:none !important; transition:none !important}
+  .ds-loader__spin{animation:none}
+  .ds-loader__leaf{animation:ds-leaf-fade 1.8s ease-in-out infinite}
+  .ds-leaves path{animation:ds-leaf-fade 1.8s ease-in-out infinite}
+}
+@keyframes ds-leaf-fade{0%,100%{opacity:.4} 50%{opacity:1}}
+
+/* ---------- Site additions (not part of the owner's CSS) ---------- */
+/* Dark theme (next-themes adds .dark on <html>). Splash colours stay as designed. */
+.dark{--ds-leaf-1:#3FA23C}
+.dark .ds-loading{color:var(--muted-foreground)}
+.dark .ds-loading--cover{background:color-mix(in oklab,var(--background) 85%,transparent)}
+.dark .ds-loading--page{background:color-mix(in oklab,var(--background) 90%,transparent)}
+/* Splash already seen this browser session: never paint it (class set by an inline head script) */
+html.ds-seen .ds-splash{display:none}

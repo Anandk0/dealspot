@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import { MapPin, X, LocateFixed, Search } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, type DistrictOption } from "@/lib/api";
@@ -183,7 +183,7 @@ export default function LocationPrompt() {
         <div className="flex-1 overflow-y-auto px-3 pb-4">
           {loadingList ? (
             <div className="flex items-center justify-center py-10">
-              <LeafLoader className=" text-muted-foreground" size={24} />
+              <LoadingBlock size="sm" />
             </div>
           ) : filtered.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground py-8">
@@ -221,7 +221,7 @@ export default function LocationPrompt() {
             </button>
             {loadingTaluks ? (
               <div className="flex items-center justify-center py-10">
-                <LeafLoader className=" text-muted-foreground" size={24} />
+                <LoadingBlock size="sm" />
               </div>
             ) : taluks.length === 0 ? (
               <p className="text-center text-sm text-muted-foreground py-6">

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, AdminCategoryResponse, CategoryRequestData } from "@/lib/api";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, ChevronDown, ChevronRight, Tag, X, Check, ArrowUpDown, ChevronUp, GripVertical, Folder, File } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -291,7 +291,7 @@ export default function AdminCategoriesPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <LeafLoader className=" text-muted-foreground" size={28} />
+        <LoadingBlock size="sm" />
       </div>
     );
   }

@@ -175,7 +175,7 @@ export default function OnboardingPage() {
             disabled={detecting}
             className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline disabled:opacity-60"
           >
-            {detecting ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} strokeWidth={1.5} />}
+            {detecting ? <LeafLoader size={16} /> : <LocateFixed size={16} strokeWidth={1.5} />}
             {detecting ? t("ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...", "Detecting...") : t("ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ", "Use my current location")}
           </button>
         </div>

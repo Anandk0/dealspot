@@ -1,7 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { Camera, Plus, X, MapPin, LocateFixed, Check, Handshake } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,7 +74,7 @@ export default function CreateListingPage() {
     return (
       <AppLayout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <LeafLoader className=" text-primary" size={28} />
+          <LoadingBlock size="sm" />
         </div>
       </AppLayout>
     );

@@ -4,6 +4,7 @@ import { IndianRupee, TrendingUp, CreditCard, AlertCircle, Download, RefreshCw, 
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { api, type RevenueStats, type TransactionData, type PagedResponse } from "@/lib/api";
+import LeafLoader from "@/components/LeafLoader";
 import { useAdminGuard } from "@/lib/useAdminGuard";
 
 // Category colors for charts
@@ -124,7 +125,7 @@ export default function RevenuePage() {
             className="border border-input bg-background rounded-lg px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <Button size="sm" variant="outline" onClick={loadData} disabled={loading} aria-label="Refresh">
-            <RefreshCw size={16} strokeWidth={1.5} className={loading ? "animate-spin" : ""} />
+            {loading ? <LeafLoader size={16} /> : <RefreshCw size={16} strokeWidth={1.5} />}
           </Button>
           <Button size="sm" variant="outline" onClick={handleExportCSV} disabled={exporting}>
             <Download size={16} strokeWidth={1.5} className="mr-1" />

@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { useLang } from "@/lib/lang-context";
 import { Home, Search, PlusCircle, Heart, User } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import { LoadingBlock } from "@/components/LeafLoader";
 
 const mobileNavItems = [
   { href: "/home", icon: Home, label: "ಮುಖಪುಟ", labelEn: "Home" },
@@ -32,11 +32,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [isLoading, isLoggedIn, router]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <LeafLoader className=" text-primary" size={32} />
-      </div>
-    );
+    return <LoadingBlock variant="page" />;
   }
 
   if (!isLoggedIn) {

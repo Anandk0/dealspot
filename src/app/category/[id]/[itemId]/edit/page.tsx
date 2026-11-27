@@ -3,7 +3,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SearchX } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import AppLayout from "@/components/AppLayout";
 import PropertyForm from "@/components/PropertyForm";
 import LocationFields, { type LocationValue } from "@/components/LocationFields";
@@ -162,7 +162,7 @@ export default function EditListingPage() {
     return (
       <AppLayout>
         <div className="flex items-center justify-center min-h-[60vh]">
-          <LeafLoader className=" text-primary" size={28} />
+          <LoadingBlock size="sm" />
         </div>
       </AppLayout>
     );

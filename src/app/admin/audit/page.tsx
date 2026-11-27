@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Filter, Calendar } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -113,7 +113,7 @@ export default function AuditPage() {
   if (guardLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <LeafLoader className=" text-muted-foreground" size={32} />
+        <LoadingBlock />
       </div>
     );
   }
@@ -192,7 +192,7 @@ export default function AuditPage() {
       <div className="bg-card rounded-xl border border-border overflow-x-auto">
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <LeafLoader className=" text-muted-foreground" size={28} />
+            <LoadingBlock size="sm" />
           </div>
         ) : logs.length === 0 ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">

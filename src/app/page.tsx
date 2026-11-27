@@ -29,9 +29,7 @@ export default function SplashScreen() {
         </p>
       </div>
       <div className="absolute bottom-10">
-        <div className="rounded-full bg-white p-2 shadow-lg">
-          <LeafLoader size={36} />
-        </div>
+        <LeafLoader tone="white" />
       </div>
     </div>
   );

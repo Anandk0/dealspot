@@ -62,7 +62,7 @@ export default function SettingsPage() {
   if (guardLoading || loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LeafLoader className="h-8 w-8 text-primary" />
+        <LeafLoader size={32} />
       </div>
     );
   }
@@ -225,7 +225,7 @@ export default function SettingsPage() {
             disabled={saving}
             className="bg-primary h-11 px-8"
           >
-            {saving && <LeafLoader className="h-4 w-4 mr-2" />}
+            {saving && <LeafLoader size={16} className="mr-2" />}
             {saving ? "Saving..." : "Save settings"}
           </Button>
         </div>

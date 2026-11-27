@@ -1,49 +1,68 @@
-import { useId } from "react";
+"use client";
+import { useLang } from "@/lib/lang-context";
+
+const LEAF_PATH = "M0-3C8-7 9.5-16 0-23C-9.5-16-8-7 0-3Z";
 
 interface LeafLoaderProps {
-  /** Width/height in px. Matches the lucide `size` prop so it can replace Loader2. */
+  /** Width/height in px. Omit for the default 40px. Matches the lucide `size` prop. */
   size?: number;
   className?: string;
+  /** Accessible name. Defaults to a bilingual "Loading". */
   label?: string;
+  /** "white" for green or dark backgrounds. */
+  tone?: "brand" | "white";
 }
 
-/**
- * Deal Spot "Orbit" loader: three leaves circling. Pure CSS animation
- * (see .dsl-orbit in globals.css), respects prefers-reduced-motion.
- */
-export default function LeafLoader({ size = 24, className = "", label = "Loading" }: LeafLoaderProps) {
-  // Unique ids per instance so several loaders on one page never clash.
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const gradId = `dslLeaf${uid}`;
-  const symId = `dslLf${uid}`;
-
+/** Deal Spot three-leaf loader (styles in ds-loading.css). Replaces the circle spinner. */
+export default function LeafLoader({ size, className = "", label, tone = "brand" }: LeafLoaderProps) {
+  const { t } = useLang();
+  const cls = ["ds-loader", tone === "white" ? "ds-loader--white" : "", size === undefined ? "" : "shrink-0", className]
+    .filter(Boolean)
+    .join(" ");
   return (
     <span
-      className={`dsl dsl-orbit ${className}`}
-      style={{ ["--s" as string]: `${size}px` }}
+      className={cls}
+      style={size === undefined ? undefined : { width: size, height: size }}
       role="status"
-      aria-label={label}
+      aria-label={label ?? t("ಲೋಡ್ ಆಗುತ್ತಿದೆ", "Loading")}
     >
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
-        <defs>
-          <linearGradient id={gradId} x1="26" y1="14" x2="72" y2="86" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#AACD04" />
-            <stop offset=".48" stopColor="#5E9B08" />
-            <stop offset="1" stopColor="#18440A" />
-          </linearGradient>
-          <symbol id={symId} viewBox="0 0 100 100">
-            <path fill={`url(#${gradId})`} d="M7 93C2 44 44 2 93 7 98 56 56 98 7 93Z" />
-            <path fill="#fff" d="M12 89C27 73 46 52 73 26 63 49 43 69 20 92Z" />
-          </symbol>
-        </defs>
+      <svg viewBox="-24 -24 48 48" aria-hidden="true">
+        <g className="ds-loader__spin">
+          <g><path className="ds-loader__leaf" d={LEAF_PATH} /></g>
+          <g transform="rotate(120)"><path className="ds-loader__leaf" d={LEAF_PATH} /></g>
+          <g transform="rotate(240)"><path className="ds-loader__leaf" d={LEAF_PATH} /></g>
+        </g>
       </svg>
-      {[0, 1, 2].map((i) => (
-        <span className="arm" key={i}>
-          <svg aria-hidden="true">
-            <use href={`#${symId}`} />
-          </svg>
-        </span>
-      ))}
     </span>
+  );
+}
+
+/** Small hopping leaves for buttons and inline text. Takes the text colour. */
+export function LeafDots({ className = "" }: { className?: string }) {
+  return (
+    <svg className={`ds-leaves ${className}`.trim()} viewBox="0 0 44 16" aria-hidden="true">
+      <path d="M7 15C12 12 12 5 7 1C2 5 2 12 7 15Z" />
+      <path d="M22 15C27 12 27 5 22 1C17 5 17 12 22 15Z" />
+      <path d="M37 15C42 12 42 5 37 1C32 5 32 12 37 15Z" />
+    </svg>
+  );
+}
+
+interface LoadingBlockProps {
+  text?: string;
+  /** inline: in the flow. cover: over a relative parent. page: over the whole page. */
+  variant?: "inline" | "cover" | "page";
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}
+
+export function LoadingBlock({ text, variant = "inline", size = "md", className = "" }: LoadingBlockProps) {
+  const px = size === "sm" ? 24 : size === "lg" ? 64 : 40;
+  const cls = ["ds-loading", variant === "inline" ? "" : `ds-loading--${variant}`, className].filter(Boolean).join(" ");
+  return (
+    <div className={cls}>
+      <LeafLoader size={px} />
+      {text && <span>{text}</span>}
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Plus, Trash2, Image, Link as LinkIcon, Calendar, Pencil } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -175,7 +175,7 @@ export default function BannersPage() {
   if (guardLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <LeafLoader className=" text-muted-foreground" size={32} />
+        <LoadingBlock />
       </div>
     );
   }
@@ -196,7 +196,7 @@ export default function BannersPage() {
 
       {loading ? (
         <div className="flex items-center justify-center py-20">
-          <LeafLoader className=" text-muted-foreground" size={32} />
+          <LoadingBlock />
         </div>
       ) : banners.length === 0 ? (
         <div className="text-center py-20 text-muted-foreground">

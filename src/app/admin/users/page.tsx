@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Ban, UserCheck, Shield, Search, ChevronLeft, ChevronRight, Trash2, Package } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -227,7 +227,7 @@ export default function UsersPage() {
   if (guardLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <LeafLoader className=" text-muted-foreground" size={32} />
+        <LoadingBlock />
       </div>
     );
   }
@@ -266,7 +266,7 @@ export default function UsersPage() {
       <div className="bg-card rounded-xl border border-border overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <LeafLoader className=" text-muted-foreground" size={28} />
+            <LoadingBlock size="sm" />
           </div>
         ) : users.length === 0 ? (
           <div className="flex items-center justify-center py-20 text-muted-foreground">
@@ -501,7 +501,7 @@ export default function UsersPage() {
           <div className="flex-1 overflow-y-auto -mx-1 px-1">
             {listingsLoading ? (
               <div className="flex items-center justify-center py-16">
-                <LeafLoader className=" text-muted-foreground" size={26} />
+                <LoadingBlock size="sm" />
               </div>
             ) : userListings.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">

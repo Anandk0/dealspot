@@ -276,7 +276,7 @@ export default function AgentRegistration() {
                 className="text-xs text-muted-foreground hover:text-primary gap-1"
                 title="ಹೊಸ ರೆಫರಲ್ ಐಡಿ ರಚಿಸಿ"
               >
-                <RefreshCw size={13} className={generating ? "animate-spin text-primary" : ""} />
+                {generating ? <LeafLoader size={14} /> : <RefreshCw size={13} />}
                 <span className="hidden sm:inline">ಹೊಸ ಐಡಿ ರಚಿಸಿ</span>
               </Button>
             </div>

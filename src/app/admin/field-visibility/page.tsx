@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Eye, EyeOff, Lock, Check, Save } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { api, AdminCategoryResponse } from "@/lib/api";
@@ -98,7 +98,7 @@ export default function FieldVisibilityPage() {
   };
 
   if (guardLoading || loading) {
-    return <div className="flex items-center justify-center min-h-[400px]"><LeafLoader className=" text-muted-foreground" size={32} /></div>;
+    return <div className="flex items-center justify-center min-h-[400px]"><LoadingBlock /></div>;
   }
   if (!isAuthorized) return null;
 
