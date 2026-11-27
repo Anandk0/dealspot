@@ -163,7 +163,7 @@ export default function SearchPage() {
       .filter((x) => x && x !== (en ? s.textEn : s.text))
       .join(" · "),
     onSelect: () => {
-      if (!showingIdle) saveRecent(query);
+      if (!showingIdle) saveRecent(en ? s.textEn : s.text);
       setOpen(false);
       router.push(`/category/${s.slug}`);
     },
@@ -182,7 +182,7 @@ export default function SearchPage() {
             icon: "listing",
             label: s.text,
             onSelect: () => {
-              saveRecent(query);
+              saveRecent(s.text);
               setOpen(false);
               router.push(`/category/${s.category}/${s.id}`);
             },
@@ -235,7 +235,7 @@ export default function SearchPage() {
 
   return (
     <AppLayout>
-      <div className="max-w-4xl mx-auto p-6">
+      <div className="max-w-4xl mx-auto p-6 min-h-[34rem]">
         {/* Search Input */}
         <div className="flex items-center gap-3 mb-8">
           <div className="flex-1 relative" ref={wrapRef}>
