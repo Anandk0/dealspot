@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LocateFixed, Check } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -300,7 +300,7 @@ export default function PropertyForm({
             coords ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-background text-foreground hover:border-primary/50"
           }`}
         >
-          {pinning ? <><LeafLoader size={16} className="" /> {t("ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...", "Detecting...")}</>
+          {pinning ? <>{t("ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...", "Detecting...")}<LeafDots className="ml-1.5" /></>
             : coords ? <><Check size={16} /> {t("ಲೊಕೇಶನ್ ಪಿನ್ ಆಗಿದೆ", "Location pinned")}</>
             : <><LocateFixed size={16} /> {t("ಆಸ್ತಿಯ ಲೊಕೇಶನ್ ಪಿನ್ ಮಾಡಿ", "Pin property location")}</>}
         </button>
@@ -314,7 +314,7 @@ export default function PropertyForm({
       <div className="flex flex-col sm:flex-row gap-3 pt-2">
         <Button type="submit" disabled={loading} className="bg-primary w-full sm:w-auto px-8 h-11 text-sm font-medium">
           {loading
-            ? <><LeafLoader size={16} className="mr-2" /> {isEdit ? t("ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ...", "Updating...") : t("ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...", "Submitting...")}</>
+            ? <>{isEdit ? t("ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ...", "Updating...") : t("ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...", "Submitting...")}<LeafDots className="ml-1.5" /></>
             : isEdit ? t("ನವೀಕರಿಸಿ (Update Listing)", "Update Listing") : t("ಸಲ್ಲಿಸಿ (Submit Listing)", "Submit Listing")}
         </Button>
       </div>

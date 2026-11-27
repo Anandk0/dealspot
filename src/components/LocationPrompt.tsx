@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useMemo } from "react";
 import { MapPin, X, LocateFixed, Search } from "lucide-react";
-import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
+import LeafLoader, { LeafDots, LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, type DistrictOption } from "@/lib/api";
@@ -159,7 +159,7 @@ export default function LocationPrompt() {
             className="w-full border-primary/40 text-primary hover:bg-primary/5"
           >
             {detecting ? (
-              <><LeafLoader size={16} className="mr-2" /> {t("ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...", "Detecting...")}</>
+              <>{t("ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...", "Detecting...")}<LeafDots className="ml-1.5" /></>
             ) : (
               <><LocateFixed size={16} className="mr-2" /> {t("ನನ್ನ ಲೊಕೇಶನ್ ಬಳಸಿ", "Use my location")}</>
             )}

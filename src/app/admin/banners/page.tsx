@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Plus, Trash2, Image, Link as LinkIcon, Calendar, Pencil } from "lucide-react";
-import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
+import LeafLoader, { LeafDots, LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -380,8 +380,8 @@ export default function BannersPage() {
               Cancel
             </Button>
             <Button onClick={handleSubmitDialog} disabled={submitting}>
-              {submitting && <LeafLoader size={14} className="mr-2" />}
               {editTarget ? "Save changes" : "Create"}
+              {submitting && <LeafDots className="ml-1.5" />}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -401,8 +401,8 @@ export default function BannersPage() {
               Cancel
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={submitting}>
-              {submitting && <LeafLoader size={14} className="mr-2" />}
               Delete
+              {submitting && <LeafDots className="ml-1.5" />}
             </Button>
           </DialogFooter>
         </DialogContent>

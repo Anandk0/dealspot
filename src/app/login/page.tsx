@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useLang } from "@/lib/lang-context";
 import { MailCheck, LocateFixed, MapPin, Check, AlertCircle, Smartphone } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { lookupPincode } from "@/lib/pincode";
 
@@ -315,7 +315,7 @@ export default function LoginPage() {
             </div>
             {loading && (
               <p className="text-center text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-                <LeafLoader size={13} className="" /> {t("ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...", "Signing in...")}
+                {t("ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ...", "Signing in...")} <LeafDots />
               </p>
             )}
             <p className="text-center text-xs text-muted-foreground px-4 leading-relaxed">
@@ -383,7 +383,7 @@ export default function LoginPage() {
               className="w-full h-11 bg-primary text-sm sm:text-base"
             >
               {(otpVerifying || loading) ? (
-                <><LeafLoader size={16} className="mr-2 shrink-0" /> {t("ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...", "Verifying...")}</>
+                <>{t("ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...", "Verifying...")}<LeafDots className="ml-1.5" /></>
               ) : (
                 <span className="truncate">{t("ಪರಿಶೀಲಿಸಿ & ನೋಂದಾಯಿಸಿ", "Verify & Register")}</span>
               )}
@@ -469,7 +469,7 @@ export default function LoginPage() {
                     className="w-full h-11 rounded-lg border border-primary/40 text-primary hover:bg-primary/5 transition flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-60"
                   >
                     {geoLoading ? (
-                      <><LeafLoader size={16} className="" /> {t("ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...", "Detecting...")}</>
+                      <>{t("ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...", "Detecting...")}<LeafDots className="ml-1.5" /></>
                     ) : (
                       <><LocateFixed size={16} /> {t("ನನ್ನ ಲೊಕೇಶನ್ ಪತ್ತೆ ಮಾಡಿ", "Detect my location")}</>
                     )}
@@ -496,7 +496,7 @@ export default function LoginPage() {
               className="w-full h-11 bg-primary text-base"
             >
               {(loading || otpSending) ? (
-                <><LeafLoader size={16} className="mr-2" /> {t("ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ...", "Please wait...")}</>
+                <>{t("ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ...", "Please wait...")}<LeafDots className="ml-1.5" /></>
               ) : (
                 isRegister ? t("OTP ಕಳುಹಿಸಿ", "Send OTP") : t("ಲಾಗಿನ್", "Login")
               )}

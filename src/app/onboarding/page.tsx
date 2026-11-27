@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useLang } from "@/lib/lang-context";
 import { CheckCircle2, LocateFixed } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 
 /**
  * One-time onboarding after Google sign-in: collect the phone number (required)
@@ -181,7 +181,7 @@ export default function OnboardingPage() {
         </div>
 
         <Button onClick={save} disabled={saving} className="w-full h-11 bg-primary">
-          {saving ? <><LeafLoader size={16} className="mr-2" /> {t("ಉಳಿಸಲಾಗುತ್ತಿದೆ...", "Saving...")}</> : t("ಮುಂದುವರಿಸಿ", "Continue")}
+          {saving ? <>{t("ಉಳಿಸಲಾಗುತ್ತಿದೆ...", "Saving...")}<LeafDots className="ml-1.5" /></> : t("ಮುಂದುವರಿಸಿ", "Continue")}
         </Button>
       </div>
     </div>

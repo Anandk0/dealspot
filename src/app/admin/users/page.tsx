@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Ban, UserCheck, Shield, Search, ChevronLeft, ChevronRight, Trash2, Package } from "lucide-react";
-import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
+import LeafLoader, { LeafDots, LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -439,8 +439,8 @@ export default function UsersPage() {
               onClick={handleBan}
               disabled={banLoading || !banReason.trim()}
             >
-              {banLoading && <LeafLoader size={14} className="mr-2" />}
               Ban user
+              {banLoading && <LeafDots className="ml-1.5" />}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -480,8 +480,8 @@ export default function UsersPage() {
               onClick={handleRoleChange}
               disabled={roleLoading || newRole === roleTarget?.role}
             >
-              {roleLoading && <LeafLoader size={14} className="mr-2" />}
               Save
+              {roleLoading && <LeafDots className="ml-1.5" />}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -562,7 +562,7 @@ export default function UsersPage() {
                 disabled={deletingAll || deletingId != null}
               >
                 {deletingAll ? (
-                  <><LeafLoader size={14} className="mr-2" /> Deleting all...</>
+                  <>Deleting all...<LeafDots className="ml-1.5" /></>
                 ) : (
                   <><Trash2 size={14} strokeWidth={1.5} className="mr-2" /> Delete all ({userListings.length})</>
                 )}

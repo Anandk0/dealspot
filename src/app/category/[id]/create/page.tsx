@@ -1,7 +1,7 @@
 "use client";
 import { useParams, useRouter } from "next/navigation";
 import { Camera, Plus, X, MapPin, LocateFixed, Check, Handshake } from "lucide-react";
-import LeafLoader, { LoadingBlock } from "@/components/LeafLoader";
+import LeafLoader, { LeafDots, LoadingBlock } from "@/components/LeafLoader";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -485,7 +485,7 @@ export default function CreateListingPage() {
                 }`}
               >
                 {pinning ? (
-                  <><LeafLoader size={16} className="" /> ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...</>
+                  <>ಪತ್ತೆ ಮಾಡಲಾಗುತ್ತಿದೆ...<LeafDots className="ml-1.5" /></>
                 ) : coords ? (
                   <><Check size={16} /> ಲೊಕೇಶನ್ ಪಿನ್ ಆಗಿದೆ (Location pinned)</>
                 ) : (
@@ -514,7 +514,7 @@ export default function CreateListingPage() {
             <div className="flex flex-col sm:flex-row gap-3 pt-3">
               <Button type="submit" disabled={loading} className="bg-primary w-full sm:w-auto px-8 h-11 text-sm font-medium">
                 {loading ? (
-                  <><LeafLoader size={16} className="mr-2" /> ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...</>
+                  <>ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...<LeafDots className="ml-1.5" /></>
                 ) : (
                   "ಸಲ್ಲಿಸಿ (Submit Listing)"
                 )}

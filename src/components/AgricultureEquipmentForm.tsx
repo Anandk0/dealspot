@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, Plus, X, Lock, ShoppingCart, Tractor } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -265,7 +265,7 @@ export default function AgricultureEquipmentForm({ categoryId }: { categoryId: s
 
       <div className="flex gap-3 pt-2">
         <Button type="submit" disabled={loading} className="bg-primary px-8 h-11 font-medium">
-          {loading ? <><LeafLoader size={16} className="mr-2" />{t("ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...", "Posting...")}</> : t("ಪೋಸ್ಟ್ ಮಾಡಿ (Post Listing)", "Post Listing")}
+          {loading ? <>{t("ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...", "Posting...")}<LeafDots className="ml-1.5" /></> : t("ಪೋಸ್ಟ್ ಮಾಡಿ (Post Listing)", "Post Listing")}
         </Button>
       </div>
     </form>

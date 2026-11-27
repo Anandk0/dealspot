@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
 import { Settings, IndianRupee, Image, Calendar, AlertTriangle, Handshake } from "lucide-react";
-import LeafLoader from "@/components/LeafLoader";
+import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -225,8 +225,8 @@ export default function SettingsPage() {
             disabled={saving}
             className="bg-primary h-11 px-8"
           >
-            {saving && <LeafLoader size={16} className="mr-2" />}
             {saving ? "Saving..." : "Save settings"}
+            {saving && <LeafDots className="ml-1.5" />}
           </Button>
         </div>
       </div>
