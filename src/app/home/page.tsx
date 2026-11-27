@@ -29,6 +29,7 @@ const categoryImages: Record<string, string> = {
   "danakarugalu": "https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=400&h=300&fit=crop&q=80",
   "pets": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400&h=300&fit=crop&q=80",
   "vehicle-rent": "https://images.unsplash.com/photo-1549317661-bd32c8ce0afa?w=400&h=300&fit=crop&q=80",
+  "house-construction": "https://res.cloudinary.com/i81pyiis/image/upload/v1793265942/dealspot/ox8yvlfu0skdz9hxjpub.png",
   "services": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400&h=300&fit=crop&q=80",
 };
 

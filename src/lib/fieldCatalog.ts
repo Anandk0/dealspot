@@ -81,7 +81,7 @@ export const FIELD_GROUPS: FieldGroup[] = [
   },
   {
     label: "Services",
-    match: ["service", "agents", "agent"],
+    match: ["service", "house-construction", "agents", "agent"],
     keys: [
       { key: "workType", label: "Work Type" },
       { key: "pricingBasis", label: "Pricing Basis" },

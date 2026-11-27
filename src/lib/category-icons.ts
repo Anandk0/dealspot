@@ -15,6 +15,7 @@ import {
   Trees,
   Truck,
   Package,
+  HardHat,
   type LucideIcon,
 } from "lucide-react";
 
@@ -23,6 +24,7 @@ import {
 // neutral one.
 const ICONS: Record<string, LucideIcon> = {
   property: Home,
+  "house-construction": HardHat,
   "property-sales": Home,
   "property-rent": Building2,
   "agriculture-equipment": Tractor,

@@ -305,7 +305,7 @@ export default function CreateListingPage() {
         { key: "district", label: "ಜಿಲ್ಲೆ (District)" },
       ];
     }
-    if (resolvedId === "services") {
+    if (resolvedId === "services" || resolvedId === "house-construction") {
       return [
         { key: "title", label: "ಸೇವೆ ಹೆಸರು (Service)" },
         { key: "rateInfo", label: "ದರ (Rate Info)" },

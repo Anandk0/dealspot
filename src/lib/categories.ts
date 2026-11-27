@@ -76,6 +76,15 @@ export const categories: CategoryItem[] = [
     image: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0afa?w=400&h=300&fit=crop&q=80',
   },
   {
+    id: 'house-construction',
+    name: 'ಮನೆ ನಿರ್ಮಾಣ',
+    nameEn: 'House Construction',
+    icon: '🏗️',
+    color: 'bg-yellow-100',
+    gradient: 'from-yellow-500 to-amber-400',
+    image: 'https://res.cloudinary.com/i81pyiis/image/upload/v1793265942/dealspot/ox8yvlfu0skdz9hxjpub.png',
+  },
+  {
     id: 'services',
     name: 'ಇತರ ಸೇವೆಗಳು',
     nameEn: 'Other Services',
@@ -131,6 +140,7 @@ export function getCategoryIcon(catId?: string): string {
     'vehicle-rent-tempo': '🚐',
     'vehicle-rent-mini-truck': '🚚',
     'services': '🔧',
+    'house-construction': '🏗️',
     'services-electrician': '⚡',
     'services-plumber': '🔧',
     'services-carpenter': '🪚',
