@@ -7,6 +7,7 @@ import ContactUnlockModal from "@/components/ContactUnlockModal";
 import PropertyDetails from "@/components/PropertyDetails";
 import ListingDetails from "@/components/ListingDetails";
 import ImageGallery from "@/components/ImageGallery";
+import HelpContactCard from "@/components/HelpContactCard";
 import { api, ListingData } from "@/lib/api";
 import { getCategoryLucideIcon } from "@/lib/category-icons";
 import { useLang } from "@/lib/lang-context";
@@ -471,6 +472,9 @@ export default function ItemDetailPage() {
                 )}
               </div>
             )}
+
+            {/* Help: every viewer. For regular users this sits where moderators see the Moderator card. */}
+            <HelpContactCard listingId={item.id} title={item.title} />
           </div>
         </div>
       </div>

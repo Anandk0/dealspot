@@ -11,22 +11,14 @@ import { api } from "@/lib/api";
 import { useLang } from "@/lib/lang-context";
 import LocationFields, { type LocationValue } from "@/components/LocationFields";
 import { sanitizeByType } from "@/lib/fieldSanitize";
+import { useCategories } from "@/lib/useCategories";
 
-const EQUIPMENT_TYPES = [
-  "Tractor / ಟ್ರ್ಯಾಕ್ಟರ್",
-  "Rotavator / ರೋಟಾವೇಟರ್",
-  "Cultivator / ಕಲ್ಟಿವೇಟರ್",
-  "Plough / ನೇಗಿಲು",
-  "Harvester / ಕೊಯ್ಲು ಯಂತ್ರ",
-  "Seed Drill / ಬಿತ್ತನೆ ಯಂತ್ರ",
-  "Sprayer / ಸಿಂಪಡಣೆ",
-  "Water Pump / ನೀರಿನ ಪಂಪ್",
-  "Thresher / ಒಕ್ಕಣೆ ಯಂತ್ರ",
-  "Trailer / ಟ್ರೈಲರ್",
-  "Power Tiller / ಪವರ್ ಟಿಲ್ಲರ್",
-  "Fertilizer Machine / ಗೊಬ್ಬರ ಯಂತ್ರ",
-  "Other Equipment / ಇತರ",
-];
+// The equipment type is the category the user already chose (e.g. agri-tractor -> "Tractor"),
+// so the form no longer asks for it again. This is the fallback derived from the slug.
+function typeFromSlug(slug: string): string {
+  const base = slug.replace(/^agri-/, "").replace(/[-_]+/g, " ").trim();
+  return base ? base.charAt(0).toUpperCase() + base.slice(1) : "Equipment";
+}
 
 const RENT_TYPES = ["Per Hour / ಗಂಟೆಗೆ", "Per Day / ದಿನಕ್ಕೆ", "Per Acre / ಎಕರೆಗೆ"];
 
@@ -41,9 +33,20 @@ export default function AgricultureEquipmentForm({ categoryId }: { categoryId: s
   const [previews, setPreviews] = useState<string[]>([]);
   const [loc, setLoc] = useState<LocationValue>({ pincode: "", district: "", taluk: "", area: "" });
 
-  const [equipmentType, setEquipmentType] = useState("");
-  const [equipmentTypeOther, setEquipmentTypeOther] = useState("");
-  const [equipmentName, setEquipmentName] = useState("");
+  // Equipment type comes from the chosen category; the name box is pre-filled with it.
+  const { getCategory } = useCategories();
+  const cat = getCategory(categoryId);
+  const catEn = (cat?.nameEn || "").trim();
+  const catKn = (cat?.name || "").trim();
+  const hasCat = !!(catEn || catKn);
+  // English + Kannada category name once loaded; the slug-based guess until then.
+  const equipmentType = hasCat
+    ? (catEn && catKn && !catEn.includes("/") ? `${catEn} / ${catKn}` : catEn || catKn)
+    : typeFromSlug(categoryId);
+  const defaultName = hasCat ? (catEn || catKn).split(" / ")[0] : typeFromSlug(categoryId);
+  // The name box starts as the category name; once the user types, their text wins.
+  const [typedName, setEquipmentName] = useState<string | null>(null);
+  const equipmentName = typedName ?? defaultName;
   const [brand, setBrand] = useState("");
   const [year, setYear] = useState("");
   const [condition, setCondition] = useState("");
@@ -73,13 +76,11 @@ export default function AgricultureEquipmentForm({ categoryId }: { categoryId: s
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!api.getToken()) { toast.error("Please login"); router.push("/login"); return; }
-    if (!equipmentType && !equipmentName.trim()) { toast.error("ಉಪಕರಣ ಆಯ್ಕೆ ಮಾಡಿ (Select equipment type)"); return; }
-    const typeIsOther = equipmentType.includes("Other");
-    if (typeIsOther && !equipmentTypeOther.trim() && !equipmentName.trim()) { toast.error(t("ಉಪಕರಣ ಹೆಸರು ನಮೂದಿಸಿ", "Please specify the equipment")); return; }
+    if (!equipmentName.trim()) { toast.error(t("ಉಪಕರಣ ಹೆಸರು ನಮೂದಿಸಿ", "Please enter the equipment name")); return; }
     // Phone numbers, if provided, must be a full 10 digits.
     if (mobile && mobile.replace(/\D/g, "").length !== 10) { toast.error(t("ಸರಿಯಾದ 10 ಅಂಕಿಗಳ ಮೊಬೈಲ್", "Enter a valid 10-digit mobile number")); return; }
     if (whatsapp && whatsapp.replace(/\D/g, "").length !== 10) { toast.error(t("ಸರಿಯಾದ 10 ಅಂಕಿಗಳ WhatsApp", "Enter a valid 10-digit WhatsApp number")); return; }
-    const resolvedType = typeIsOther && equipmentTypeOther.trim() ? equipmentTypeOther.trim() : equipmentType;
+    const resolvedType = equipmentType;
 
     setLoading(true);
     try {
@@ -162,23 +163,8 @@ export default function AgricultureEquipmentForm({ categoryId }: { categoryId: s
         </div>
       </Section>
 
-      {/* 1. Equipment type */}
-      <Section title={t("1. ಉಪಕರಣ ವಿಧ (Equipment Type)", "1. Equipment Type")}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {EQUIPMENT_TYPES.map((eq) => (
-            <button key={eq} type="button" onClick={() => { setEquipmentType(eq); if (!equipmentName && !eq.includes("Other")) setEquipmentName(eq.split(" / ")[0]); }}
-              className={`px-3 py-2.5 rounded-xl border text-xs font-medium text-left transition ${equipmentType === eq ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted"}`}>{eq}</button>
-          ))}
-        </div>
-        {equipmentType.includes("Other") && (
-          <div className="mt-3">
-            <EF label={t("ಉಪಕರಣ ಹೆಸರು ನಮೂದಿಸಿ (Specify Equipment)", "Specify the equipment")} value={equipmentTypeOther} onChange={setEquipmentTypeOther} placeholder={t("ಉಪಕರಣ ಹೆಸರು", "Enter equipment name")} />
-          </div>
-        )}
-      </Section>
-
-      {/* 2. Equipment details */}
-      <Section title={t("2. ಉಪಕರಣ ವಿವರಗಳು (Equipment Details)", "2. Equipment Details")}>
+      {/* 1. Equipment details (the type is the category already chosen) */}
+      <Section title={t("1. ಉಪಕರಣ ವಿವರಗಳು (Equipment Details)", "1. Equipment Details")}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <EF label="Equipment Name / ಉಪಕರಣ ಹೆಸರು *" value={equipmentName} onChange={setEquipmentName} required />
           <EF label="Brand & Model / ಬ್ರ್ಯಾಂಡ್" value={brand} onChange={setBrand} />
@@ -195,8 +181,8 @@ export default function AgricultureEquipmentForm({ categoryId }: { categoryId: s
         </div>
       </Section>
 
-      {/* 3. Pricing */}
-      <Section title={mode === "sale" ? t("3. ಮಾರಾಟ ವಿವರ (Sale Details)", "3. Sale Details") : t("3. ಬಾಡಿಗೆ ವಿವರ (Rent Details)", "3. Rent Details")}>
+      {/* 2. Pricing */}
+      <Section title={mode === "sale" ? t("2. ಮಾರಾಟ ವಿವರ (Sale Details)", "2. Sale Details") : t("2. ಬಾಡಿಗೆ ವಿವರ (Rent Details)", "2. Rent Details")}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <EF label={mode === "sale" ? "Selling Price ₹ / ಮಾರಾಟ ಬೆಲೆ" : "Rent Amount ₹ / ಬಾಡಿಗೆ ದರ"} value={price} onChange={setPrice} type="number" />
           {mode === "rent" && (
@@ -243,13 +229,13 @@ export default function AgricultureEquipmentForm({ categoryId }: { categoryId: s
         )}
       </Section>
 
-      {/* 4. Location */}
-      <Section title={t("4. ಸ್ಥಳ (Location)", "4. Location")}>
+      {/* 3. Location */}
+      <Section title={t("3. ಸ್ಥಳ (Location)", "3. Location")}>
         <LocationFields value={loc} onChange={setLoc} />
       </Section>
 
-      {/* 5. Owner — locked */}
-      <Section title={t("5. ಮಾಲೀಕರ ವಿವರ", "5. Owner Details")}>
+      {/* 4. Owner — locked */}
+      <Section title={t("4. ಮಾಲೀಕರ ವಿವರ", "4. Owner Details")}>
         <p className="text-xs text-muted-foreground flex items-center gap-1 -mt-1 mb-2"><Lock size={11} />{t("ಅನ್‌ಲಾಕ್ ನಂತರ ಮಾತ್ರ ಕಾಣಿಸುತ್ತದೆ", "Shown after unlock")}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <EF label="Owner Name / ಮಾಲೀಕರ ಹೆಸರು" value={ownerName} onChange={setOwnerName} />
@@ -259,7 +245,7 @@ export default function AgricultureEquipmentForm({ categoryId }: { categoryId: s
       </Section>
 
       {/* Description */}
-      <Section title={t("6. ವಿವರಣೆ (Optional)", "6. Description (Optional)")}>
+      <Section title={t("5. ವಿವರಣೆ (Optional)", "5. Description (Optional)")}>
         <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Any additional information..." />
       </Section>
 
