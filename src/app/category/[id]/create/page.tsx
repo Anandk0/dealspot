@@ -131,7 +131,7 @@ export default function CreateListingPage() {
   }
 
   // ── Livestock (cow, bull, buffalo, goat, sheep) ──
-  const LIVESTOCK_SLUGS = ["livestock-cow", "livestock-bull", "livestock-buffalo", "livestock-goat", "livestock-sheep"];
+  const LIVESTOCK_SLUGS = ["livestock-cow", "livestock-bull", "livestock-buffalo", "livestock-goat", "livestock-sheep", "ram"];
   if (LIVESTOCK_SLUGS.includes(categoryId) || LIVESTOCK_SLUGS.includes(fieldCategoryId)) {
     const slug = LIVESTOCK_SLUGS.includes(categoryId) ? categoryId : fieldCategoryId;
     return (

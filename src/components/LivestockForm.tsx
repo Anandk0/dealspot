@@ -22,6 +22,9 @@ const BREEDS: Record<string, string[]> = {
   "livestock-sheep": ["ಬಂಡೂರು (Bandur)", "ಡೆಕ್ಕನಿ (Deccani (Yalaga))", "ಕೆಂಗುರಿ (Kenguri (Tenguri))", "ಬನ್ನೂರು (Bannur (Mandya))", "ಬೆಳ್ಳಾರಿ (Bellary)", "ಹಾಸನ (Hassan)", "ನೆಲ್ಲೂರು (Nellore)", "ನೆಲ್ಲೂರು ಜೋಡಿಪಿ (Nellore Jodipi)", "ನೆಲ್ಲೂರು ದೊರ (Nellore Dora)", "ನೆಲ್ಲೂರು ಪಲ್ಲ (Nellore Palla)", "ಮಾಚೆರ್ಲಾ (Macherla)", "ವಿಜಯನಗರಂ (Vizianagaram)", "ಮದ್ರಾಸ್ ರೆಡ್ (Madras Red)", "ಮೆಚೇರಿ (Mecheri)", "ರಾಮನಾಡ್ ವೈಟ್ (Ramnad White)", "ಕಾಚೈಕಟ್ಟಿ ಬ್ಲ್ಯಾಕ್ (Katchaikatty Black)", "ಕೊಯಮತ್ತೂರು (Coimbatore)", "ನೀಲಗಿರಿ (Nilgiri)", "ವೆಂಬೂರ್ (Vembur)", "ಕೀಳಕರಸಲ್ (Kilakarsal)", "ತ್ರಿಚಿ ಬ್ಲ್ಯಾಕ್ (Trichy Black)", "ಅಟ್ಟಪ್ಪಾಡಿ ಬ್ಲ್ಯಾಕ್ (Attappady Black)", "ಸ್ಥಳೀಯ ತಳಿ (Local)", "ಇತರೆ (Other)"],
 };
 
+// The "ram" (ಟಗರು) category uses the same breed list as sheep.
+BREEDS["ram"] = BREEDS["livestock-sheep"];
+
 const TEETH_OPTIONS = [
   "ಹಲ್ಲು ಇಲ್ಲ (No Teeth)",
   "2 ಹಲ್ಲು (2 Teeth)",
