@@ -19,7 +19,7 @@ const BREEDS: Record<string, string[]> = {
   "livestock-buffalo": ["ಮುರ್ರಾ (Murrah)", "ಜಾಫರಾಬಾದಿ (Jaffarabadi)", "ಮೆಹಸಾನಾ (Mehsana)", "ಸುರ್ತಿ (Surti)", "ನಾಗಪುರಿ (Nagpuri)", "ದೇಸಿ ಎಮ್ಮೆ (Desi)", "ಇತರೆ (Other)"],
   "livestock-bull": ["ಹಳ್ಳಿಕಾರ್ (Hallikar)", "ಅಮೃತ್‌ಮಹಲ್ (Amrit Mahal)", "ಖಿಲಾರಿ (Khillari)", "ದೇವಣಿ (Deoni)", "ಸ್ಥಳೀಯ ತಳಿ (Local)", "ಇತರೆ (Other)"],
   "livestock-goat": ["ಉಸ್ಮಾನಾಬಾದಿ (Osmanabadi)", "ಬೀಟಲ್ (Beetal)", "ಜಮುನಾಪಾರಿ (Jamunapari)", "ಬೋಯರ್ (Boer)", "ಸಿರೋಹಿ (Sirohi)", "ಜಖರಾನಾ (Jakhrana)", "ಸ್ಥಳೀಯ ತಳಿ (Local)", "ಇತರೆ (Other)"],
-  "livestock-sheep": ["ಬಂಡೂರು (Bandur)", "ಡೆಕ್ಕನಿ (Deccani)", "ಬೆಳ್ಳಾರಿ (Bellary)", "ನೆಲ್ಲೂರು (Nellore)", "ಮಂಡ್ಯ (Mandya)", "ಸ್ಥಳೀಯ ತಳಿ (Local)", "ಇತರೆ (Other)"],
+  "livestock-sheep": ["ಬಂಡೂರು (Bandur)", "ಡೆಕ್ಕನಿ (Deccani (Yalaga))", "ಕೆಂಗುರಿ (Kenguri (Tenguri))", "ಬನ್ನೂರು (Bannur (Mandya))", "ಬೆಳ್ಳಾರಿ (Bellary)", "ಹಾಸನ (Hassan)", "ನೆಲ್ಲೂರು (Nellore)", "ನೆಲ್ಲೂರು ಜೋಡಿಪಿ (Nellore Jodipi)", "ನೆಲ್ಲೂರು ದೊರ (Nellore Dora)", "ನೆಲ್ಲೂರು ಪಲ್ಲ (Nellore Palla)", "ಮಾಚೆರ್ಲಾ (Macherla)", "ವಿಜಯನಗರಂ (Vizianagaram)", "ಮದ್ರಾಸ್ ರೆಡ್ (Madras Red)", "ಮೆಚೇರಿ (Mecheri)", "ರಾಮನಾಡ್ ವೈಟ್ (Ramnad White)", "ಕಾಚೈಕಟ್ಟಿ ಬ್ಲ್ಯಾಕ್ (Katchaikatty Black)", "ಕೊಯಮತ್ತೂರು (Coimbatore)", "ನೀಲಗಿರಿ (Nilgiri)", "ವೆಂಬೂರ್ (Vembur)", "ಕೀಳಕರಸಲ್ (Kilakarsal)", "ತ್ರಿಚಿ ಬ್ಲ್ಯಾಕ್ (Trichy Black)", "ಅಟ್ಟಪ್ಪಾಡಿ ಬ್ಲ್ಯಾಕ್ (Attappady Black)", "ಸ್ಥಳೀಯ ತಳಿ (Local)", "ಇತರೆ (Other)"],
 };
 
 const TEETH_OPTIONS = [
