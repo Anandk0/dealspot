@@ -881,6 +881,7 @@ export interface ListingData {
   details?: string; // JSON string of category-specific attributes (e.g. property)
   sellerId: number;
   sellerName?: string;
+  sellerProfileImage?: string | null;
   sellerLocation?: string;
 }
 

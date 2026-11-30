@@ -7,6 +7,7 @@ import ContactUnlockModal from "@/components/ContactUnlockModal";
 import PropertyDetails from "@/components/PropertyDetails";
 import ListingDetails from "@/components/ListingDetails";
 import ImageGallery from "@/components/ImageGallery";
+import UserAvatar from "@/components/UserAvatar";
 import HelpContactCard from "@/components/HelpContactCard";
 import { api, ListingData } from "@/lib/api";
 import { getCategoryLucideIcon } from "@/lib/category-icons";
@@ -423,9 +424,7 @@ export default function ItemDetailPage() {
             <div className="bg-card rounded-xl p-6 border border-border">
               <h3 className="text-sm font-medium text-foreground mb-4">{t("ಮಾರಾಟಗಾರ", "Seller")}</h3>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-muted rounded-full flex items-center justify-center">
-                  <User size={20} strokeWidth={1.5} className="text-muted-foreground" aria-hidden="true" />
-                </div>
+                <UserAvatar src={item.sellerProfileImage} name={item.sellerName} />
                 <div>
                   <p className="font-medium">{item.sellerName || t("ಮಾರಾಟಗಾರ", "Seller")}</p>
                   <p className="text-xs text-muted-foreground">{item.sellerLocation || generalLocation}</p>
