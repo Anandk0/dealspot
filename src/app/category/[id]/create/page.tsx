@@ -15,6 +15,8 @@ import AgentRegistration from "@/components/AgentRegistration";
 import PropertyForm from "@/components/PropertyForm";
 import PropertyRentForm from "@/components/PropertyRentForm";
 import ServiceForm from "@/components/ServiceForm";
+import DeliveryBoysForm from "@/components/DeliveryBoysForm";
+import PhotographyForm from "@/components/PhotographyForm";
 import LivestockForm from "@/components/LivestockForm";
 import VehicleRentForm from "@/components/VehicleRentForm";
 import PetForm from "@/components/PetForm";
@@ -125,6 +127,34 @@ export default function CreateListingPage() {
         <div className="max-w-3xl mx-auto px-4 py-4 sm:p-6 pb-28 lg:pb-8">
           <FormHeader categoryId={slug} category={category} parentCategory={parentCategory} />
           <ServiceForm categoryId={slug} />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // ── Delivery Boys (FORM 8) ──
+  const DELIVERY_SLUGS = ["service-delivery"];
+  if (DELIVERY_SLUGS.includes(categoryId) || DELIVERY_SLUGS.includes(fieldCategoryId)) {
+    const slug = DELIVERY_SLUGS.includes(categoryId) ? categoryId : fieldCategoryId;
+    return (
+      <AppLayout>
+        <div className="max-w-3xl mx-auto px-4 py-4 sm:p-6 pb-28 lg:pb-8">
+          <FormHeader categoryId={slug} category={category} parentCategory={parentCategory} />
+          <DeliveryBoysForm categoryId={slug} />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  // ── Photography / Photo Studio (FORM 7) ──
+  const PHOTO_SLUGS = ["service-photography"];
+  if (PHOTO_SLUGS.includes(categoryId) || PHOTO_SLUGS.includes(fieldCategoryId)) {
+    const slug = PHOTO_SLUGS.includes(categoryId) ? categoryId : fieldCategoryId;
+    return (
+      <AppLayout>
+        <div className="max-w-3xl mx-auto px-4 py-4 sm:p-6 pb-28 lg:pb-8">
+          <FormHeader categoryId={slug} category={category} parentCategory={parentCategory} />
+          <PhotographyForm categoryId={slug} />
         </div>
       </AppLayout>
     );

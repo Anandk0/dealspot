@@ -240,8 +240,8 @@ export default function ServiceForm({ categoryId }: { categoryId: string }) {
       };
 
       const allImages = [...images];
-      if (licenceImage) allImages.push(licenceImage);
 
+      // Licence image is an identity document — never in the public gallery.
       await api.createListing(
         {
           title: name.trim(),
@@ -256,7 +256,9 @@ export default function ServiceForm({ categoryId }: { categoryId: string }) {
           skill: resolvedServices.join(", "),
           details: JSON.stringify(details),
         },
-        allImages.length > 0 ? allImages : undefined
+        allImages.length > 0 ? allImages : undefined,
+        undefined,
+        licenceImage ? [licenceImage] : undefined
       );
       toast.success(t("ಸೇವೆ ಯಶಸ್ವಿಯಾಗಿ ಸಲ್ಲಿಸಲಾಗಿದೆ", "Service posted successfully"));
       setTimeout(() => router.push(`/category/${categoryId}`), 1200);

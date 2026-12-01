@@ -51,6 +51,14 @@ const LABELS: Record<string, [string, string]> = {
   pricingBasis: ["ದರ ಆಧಾರ", "Pricing Basis"],
   homeVisit: ["ಮನೆ ಭೇಟಿ", "Home Visit"],
   workingHours: ["ಕೆಲಸದ ಸಮಯ", "Working Hours"],
+  // delivery boys (FORM 8) + photography (FORM 7)
+  age: ["ವಯಸ್ಸು", "Age"],
+  vehicleAvailability: ["ವಾಹನ ಲಭ್ಯತೆ", "Vehicle Availability"],
+  drivingLicence: ["ಡ್ರೈವಿಂಗ್ ಲೈಸೆನ್ಸ್", "Driving Licence"],
+  preferredLocation: ["ಆದ್ಯತೆಯ ಕೆಲಸದ ಸ್ಥಳ", "Preferred Work Location"],
+  paymentBasis: ["ಪಾವತಿ ಆಧಾರ", "Payment Basis"],
+  workCategory: ["ಕೆಲಸದ ವಿಧ", "Work Category"],
+  workLocation: ["ಕೆಲಸದ ಸ್ಥಳ", "Work Location"],
   // vehicle
   brand: ["ಬ್ರ್ಯಾಂಡ್", "Brand"],
   vehicleNumber: ["ವಾಹನ ಸಂಖ್ಯೆ", "Vehicle No."],
@@ -64,7 +72,7 @@ const LABELS: Record<string, [string, string]> = {
 };
 
 // Keys handled specially or not worth showing as a plain row.
-const SKIP = new Set(["private", "serviceTypes", "facilities", "houseRules", "agriLand", "fullAddress"]);
+const SKIP = new Set(["private", "serviceTypes", "facilities", "houseRules", "agriLand", "fullAddress", "deliveryTypes", "skills", "availableHours", "equipmentAvailability"]);
 
 function prettify(key: string): string {
   return key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
@@ -98,6 +106,17 @@ export default function ListingDetails({ detailsJson }: { detailsJson?: string }
   const serviceTypes = Array.isArray(d.serviceTypes) ? (d.serviceTypes as string[]) : [];
   const facilities = Array.isArray(d.facilities) ? (d.facilities as string[]) : [];
   const houseRules = (d.houseRules as Record<string, string> | null) || null;
+  const deliveryTypes = Array.isArray(d.deliveryTypes) ? (d.deliveryTypes as string[]) : [];
+  const skills = Array.isArray(d.skills) ? (d.skills as string[]) : [];
+  const availableHours = Array.isArray(d.availableHours) ? (d.availableHours as string[]) : [];
+  const equipment = (d.equipmentAvailability as Record<string, string> | null) || null;
+
+  const EQUIPMENT_LABELS: Record<string, [string, string]> = {
+    ownCamera: ["ಸ್ವಂತ ಕ್ಯಾಮೆರಾ (Own Camera)", "Own Camera"],
+    ownLaptop: ["ಸ್ವಂತ ಲ್ಯಾಪ್‌ಟಾಪ್ (Own Laptop)", "Own Laptop"],
+    ownDrone: ["ಸ್ವಂತ ಡ್ರೋನ್ (Own Drone)", "Own Drone"],
+    editingSoftware: ["ಎಡಿಟಿಂಗ್ ಸಾಫ್ಟ್‌ವೇರ್ ಜ್ಞಾನ (Editing Software)", "Editing Software"],
+  };
 
   return (
     <div className="space-y-4">
@@ -119,6 +138,36 @@ export default function ListingDetails({ detailsJson }: { detailsJson?: string }
       {/* Service types */}
       {serviceTypes.length > 0 && (
         <ChipBlock title={t("ಸೇವೆಯ ವಿಧ (Service Types)", "Service Types")} items={serviceTypes} />
+      )}
+
+      {/* Delivery types (FORM 8) */}
+      {deliveryTypes.length > 0 && (
+        <ChipBlock title={t("ಡೆಲಿವರಿ ವಿಧ (Delivery Types)", "Delivery Types")} items={deliveryTypes} />
+      )}
+
+      {/* Skills (FORM 7) */}
+      {skills.length > 0 && (
+        <ChipBlock title={t("ಕೌಶಲಗಳು (Skills)", "Skills")} items={skills} />
+      )}
+
+      {/* Available working hours (FORM 8) */}
+      {availableHours.length > 0 && (
+        <ChipBlock title={t("ಲಭ್ಯ ಕೆಲಸದ ಸಮಯ (Available Hours)", "Available Hours")} items={availableHours} />
+      )}
+
+      {/* Equipment availability (FORM 7) */}
+      {equipment && Object.values(equipment).some(Boolean) && (
+        <ChipBlock
+          title={t("ಸಲಕರಣೆ ಲಭ್ಯತೆ (Equipment Availability)", "Equipment Availability")}
+          items={Object.entries(equipment)
+            .filter(([, v]) => v)
+            .map(([k, v]) => {
+              const l = EQUIPMENT_LABELS[k];
+              const label = l ? (lang === "en" ? l[1] : l[0]) : k;
+              return `${label}: ${v}`;
+            })}
+          highlight
+        />
       )}
 
       {/* Facilities */}

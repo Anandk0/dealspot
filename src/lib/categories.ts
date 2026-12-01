@@ -146,6 +146,8 @@ export function getCategoryIcon(catId?: string): string {
     'services-carpenter': '🪚',
     'services-painter': '🎨',
     'services-cctv': '📷',
+    'service-delivery': '🛵',
+    'service-photography': '📸',
     'agents': '🤝',
     'agent': '🤝',
     'agricultural-products': '🌾',

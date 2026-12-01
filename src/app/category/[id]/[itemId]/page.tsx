@@ -6,6 +6,7 @@ import AppLayout from "@/components/AppLayout";
 import ContactUnlockModal from "@/components/ContactUnlockModal";
 import PropertyDetails from "@/components/PropertyDetails";
 import ListingDetails from "@/components/ListingDetails";
+import PrivateDocuments from "@/components/PrivateDocuments";
 import ImageGallery from "@/components/ImageGallery";
 import UserAvatar from "@/components/UserAvatar";
 import HelpContactCard from "@/components/HelpContactCard";
@@ -272,6 +273,11 @@ export default function ItemDetailPage() {
             {/* Rich details for rent/lease + all non-property categories. */}
             {item.details && !isPropertySales && (
               <ListingDetails detailsJson={item.details} />
+            )}
+
+            {/* Owner/admin-only identity documents (Aadhaar / driving licence). */}
+            {user && (user.id === item.sellerId || hasMinimumRole(user.role, "ADMIN")) && (
+              <PrivateDocuments listingId={item.id} />
             )}
 
             {/* Flat-column fallback — shown only when there's no rich details JSON. */}

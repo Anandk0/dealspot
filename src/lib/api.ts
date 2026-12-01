@@ -373,13 +373,16 @@ class ApiClient {
     );
   }
 
-  async createListing(data: Record<string, unknown>, images?: File[]) {
+  async createListing(data: Record<string, unknown>, images?: File[], aadhaarImages?: File[], licenceImages?: File[]) {
     const formData = new FormData();
     formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));
     if (images && images.length > 0) {
       const compressed = await compressImages(images);
       compressed.forEach((img) => formData.append("images", img));
     }
+    // Private identity documents — sent uncompressed, never part of `images`.
+    (aadhaarImages || []).forEach((f) => formData.append("aadhaarImages", f));
+    (licenceImages || []).forEach((f) => formData.append("licenceImages", f));
     return this.request<ListingData>("/api/listings", {
       method: "POST",
       body: formData,
@@ -390,17 +393,27 @@ class ApiClient {
   // URL array) is provided, the final images become existingImages + uploads
   // and removed URLs are deleted on the backend; otherwise new images are just
   // appended.
-  async updateListing(id: number, data: Record<string, unknown>, images?: File[]) {
+  async updateListing(id: number, data: Record<string, unknown>, images?: File[], aadhaarImages?: File[], licenceImages?: File[]) {
     const formData = new FormData();
     formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));
     if (images && images.length > 0) {
       const compressed = await compressImages(images);
       compressed.forEach((img) => formData.append("images", img));
     }
+    (aadhaarImages || []).forEach((f) => formData.append("aadhaarImages", f));
+    (licenceImages || []).forEach((f) => formData.append("licenceImages", f));
     return this.request<ListingData>(`/api/listings/${id}`, {
       method: "PUT",
       body: formData,
     });
+  }
+
+  // Owner/admin-only private identity documents (Aadhaar / driving licence)
+  // attached to a listing. 403 for everyone else.
+  async getPrivateImages(listingId: number) {
+    return this.request<{ aadhaar: string[]; licence: string[] }>(
+      `/api/listings/${listingId}/private-images`
+    );
   }
 
   async deleteListing(id: number) {

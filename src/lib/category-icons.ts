@@ -10,6 +10,7 @@ import {
   Zap,
   Hammer,
   Paintbrush,
+  Bike,
   Camera,
   Wheat,
   Trees,
@@ -48,6 +49,8 @@ const ICONS: Record<string, LucideIcon> = {
   "services-carpenter": Hammer,
   "services-painter": Paintbrush,
   "services-cctv": Camera,
+  "service-delivery": Bike,
+  "service-photography": Camera,
   "agricultural-products": Wheat,
   land: Trees,
 };
