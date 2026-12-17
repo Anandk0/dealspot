@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useLang } from "@/lib/lang-context";
 import { CheckCircle2, LocateFixed } from "lucide-react";
@@ -26,6 +26,22 @@ export default function OnboardingPage() {
   const [detecting, setDetecting] = useState(false);
   const autoTried = useRef(false);
   const [saving, setSaving] = useState(false);
+
+  // Phone OTP state. The SMS code is never shown; it only arrives on the phone.
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [sending, setSending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
+  const [phoneToken, setPhoneToken] = useState("");
+  const resendActive = resendIn > 0;
+
+  // Resend countdown (ticks once a second while active).
+  useEffect(() => {
+    if (!resendActive) return;
+    const id = setInterval(() => setResendIn((s) => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, [resendActive]);
 
   // Not logged in → send to login. Already has a phone → nothing to do here.
   useEffect(() => {
@@ -107,6 +123,59 @@ export default function OnboardingPage() {
     return d.length > 10 ? d.slice(-10) : d;
   };
 
+  const onPhoneChange = (value: string) => {
+    setPhone(value);
+    // A new number invalidates any code or proof for the old one.
+    setCodeSent(false);
+    setCode("");
+    setPhoneToken("");
+    setResendIn(0);
+  };
+
+  const sendCode = async () => {
+    if (cleanPhone().length !== 10) {
+      toast.error(t("ಸರಿಯಾದ 10 ಅಂಕಿಗಳ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ", "Enter a valid 10-digit mobile number"));
+      return;
+    }
+    setSending(true);
+    try {
+      const res = await api.sendPhoneOtp(`+91${cleanPhone()}`);
+      setCode("");
+      setCodeSent(true);
+      setResendIn(res.resendAfterSeconds || 60);
+      toast.success(t("ನಿಮ್ಮ ಮೊಬೈಲ್‌ಗೆ OTP ಕಳುಹಿಸಲಾಗಿದೆ", "OTP sent to your mobile number"));
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 429 && err.retryAfterSeconds) {
+        setResendIn(err.retryAfterSeconds);
+        setCodeSent(true); // the earlier code may still be valid
+      }
+      toast.error(err instanceof Error ? err.message : t("OTP ಕಳುಹಿಸಲು ವಿಫಲವಾಗಿದೆ", "Failed to send OTP"));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const verifyCode = async () => {
+    if (code.trim().length !== 6) {
+      toast.error(t("6 ಅಂಕಿಗಳ OTP ನಮೂದಿಸಿ", "Enter the 6-digit OTP"));
+      return;
+    }
+    setVerifying(true);
+    try {
+      const res = await api.verifyPhoneOtp(`+91${cleanPhone()}`, code.trim());
+      if (res.verified && res.phoneVerificationToken) {
+        setPhoneToken(res.phoneVerificationToken);
+        toast.success(t("ಮೊಬೈಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "Mobile number verified"));
+      } else {
+        toast.error(t("ತಪ್ಪಾದ ಅಥವಾ ಅವಧಿ ಮೀರಿದ OTP", "Invalid or expired OTP"));
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t("ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ", "Verification failed"));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const save = async () => {
     if (!name.trim()) {
       toast.error(t("ಹೆಸರು ಅಗತ್ಯ", "Name is required"));
@@ -116,11 +185,16 @@ export default function OnboardingPage() {
       toast.error(t("ಸರಿಯಾದ 10 ಅಂಕಿಗಳ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ", "Enter a valid 10-digit mobile number"));
       return;
     }
+    if (!phoneToken) {
+      toast.error(t("ಮೊದಲು ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ಪರಿಶೀಲಿಸಿ", "Please verify your mobile number first"));
+      return;
+    }
     setSaving(true);
     try {
       await api.updateProfile({
         name: name.trim(),
         phone: `+91${cleanPhone()}`,
+        phoneVerificationToken: phoneToken,
         location: location.trim(),
         ...(district ? { district } : {}),
       });
@@ -128,6 +202,12 @@ export default function OnboardingPage() {
       toast.success(t("ಸ್ವಾಗತ", "Welcome"));
       router.replace("/home");
     } catch (err: unknown) {
+      // The proof is single use and expires: ask for a fresh verification.
+      if (err instanceof ApiError && err.status === 400 && /verif/i.test(err.message)) {
+        setPhoneToken("");
+        setCodeSent(false);
+        setCode("");
+      }
       toast.error(err instanceof Error ? err.message : t("ಉಳಿಸಲು ವಿಫಲ", "Could not save"));
     } finally {
       setSaving(false);
@@ -155,8 +235,52 @@ export default function OnboardingPage() {
           <label className="text-sm text-muted-foreground mb-1 block">{t("ಫೋನ್ ನಂಬರ್", "Phone number")} *</label>
           <div className="flex gap-2">
             <div className="w-14 h-11 border border-input rounded-md flex items-center justify-center text-sm bg-muted">+91</div>
-            <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98765 43210" className="h-11 flex-1" maxLength={10} />
+            <Input type="tel" value={phone} onChange={(e) => onPhoneChange(e.target.value)} placeholder="98765 43210" className="h-11 flex-1" maxLength={10} />
           </div>
+          {phoneToken ? (
+            <p className="mt-2 text-sm text-primary flex items-center gap-1.5">
+              <CheckCircle2 size={16} strokeWidth={1.5} /> {t("ಮೊಬೈಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "Mobile number verified")}
+            </p>
+          ) : (
+            <>
+              {codeSent && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-xs text-muted-foreground">
+                    {t("SMS ಮೂಲಕ ಕಳುಹಿಸಿದ 6-ಅಂಕಿಯ ಕೋಡ್ ನಮೂದಿಸಿ", "Enter the 6-digit code sent by SMS")}
+                  </p>
+                  <div className="flex gap-2">
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder="000000"
+                      maxLength={6}
+                      className="h-11 flex-1 text-center tracking-[0.3em]"
+                    />
+                    <Button onClick={verifyCode} disabled={verifying} className="h-11 bg-primary">
+                      {verifying ? <LeafDots /> : t("ಪರಿಶೀಲಿಸಿ", "Verify")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={sendCode}
+                disabled={sending || resendActive}
+                className="mt-2 text-sm font-medium text-primary hover:underline disabled:opacity-60 disabled:no-underline"
+              >
+                {sending
+                  ? t("ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...", "Sending...")
+                  : resendActive
+                    ? t(`${resendIn} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಮತ್ತೆ ಕಳುಹಿಸಿ`, `Resend code in ${resendIn}s`)
+                    : codeSent
+                      ? t("ಕೋಡ್ ಮತ್ತೆ ಕಳುಹಿಸಿ", "Resend code")
+                      : t("ಕೋಡ್ ಕಳುಹಿಸಿ", "Send code")}
+              </button>
+            </>
+          )}
         </div>
 
         <div>

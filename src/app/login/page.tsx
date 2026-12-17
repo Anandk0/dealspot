@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useLang } from "@/lib/lang-context";
 import { MailCheck, LocateFixed, MapPin, Check, AlertCircle, Smartphone } from "lucide-react";
@@ -12,8 +12,8 @@ import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { lookupPincode } from "@/lib/pincode";
 
-// Registration steps: form → otp → done
-type RegStep = "form" | "otp";
+// Registration steps: form → otp (email) → phone (SMS) → done
+type RegStep = "form" | "otp" | "phone";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -44,6 +44,22 @@ export default function LoginPage() {
   const [otpSending, setOtpSending] = useState(false);
   const [otpVerifying, setOtpVerifying] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
+
+  // Phone OTP state (SMS code is never shown; it only arrives on the phone)
+  const [phoneCode, setPhoneCode] = useState("");
+  const [phoneSending, setPhoneSending] = useState(false);
+  const [phoneVerifying, setPhoneVerifying] = useState(false);
+  const [resendIn, setResendIn] = useState(0);
+  const resendActive = resendIn > 0;
+
+  // Resend countdown (ticks once a second while active).
+  useEffect(() => {
+    if (!resendActive) return;
+    const id = setInterval(() => setResendIn((s) => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(id);
+  }, [resendActive]);
+
+  const inOtpFlow = isRegister && (regStep === "otp" || regStep === "phone");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -184,7 +200,7 @@ export default function LoginPage() {
       if (res.verified) {
         setEmailVerified(true);
         toast.success(t("ಇಮೇಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "Email verified"));
-        await completeRegistration();
+        await handleSendPhoneOtp();
       } else {
         toast.error(t("ತಪ್ಪಾದ ಅಥವಾ ಅವಧಿ ಮೀರಿದ OTP", "Invalid or expired OTP"));
       }
@@ -195,8 +211,51 @@ export default function LoginPage() {
     }
   };
 
-  // ── Registration: Step 3 — create account ──
-  const completeRegistration = async () => {
+  // ── Registration: Step 3 — send SMS code to the phone ──
+  const handleSendPhoneOtp = async () => {
+    setPhoneSending(true);
+    try {
+      const res = await api.sendPhoneOtp(`+91${cleanPhone()}`);
+      setPhoneCode("");
+      setResendIn(res.resendAfterSeconds || 60);
+      setRegStep("phone");
+      toast.success(t("ನಿಮ್ಮ ಮೊಬೈಲ್‌ಗೆ OTP ಕಳುಹಿಸಲಾಗಿದೆ", "OTP sent to your mobile number"));
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 429 && err.retryAfterSeconds) {
+        setResendIn(err.retryAfterSeconds);
+        // The previous code may still be valid, so let the user enter it.
+        setRegStep("phone");
+      }
+      toast.error(err instanceof Error ? err.message : t("OTP ಕಳುಹಿಸಲು ವಿಫಲವಾಗಿದೆ", "Failed to send OTP"));
+    } finally {
+      setPhoneSending(false);
+    }
+  };
+
+  // ── Registration: Step 4 — verify the SMS code, then register ──
+  const handleVerifyPhoneOtp = async () => {
+    if (phoneCode.trim().length !== 6) {
+      toast.error(t("6 ಅಂಕಿಗಳ OTP ನಮೂದಿಸಿ", "Enter the 6-digit OTP"));
+      return;
+    }
+    setPhoneVerifying(true);
+    try {
+      const res = await api.verifyPhoneOtp(`+91${cleanPhone()}`, phoneCode.trim());
+      if (res.verified && res.phoneVerificationToken) {
+        toast.success(t("ಮೊಬೈಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "Mobile number verified"));
+        await completeRegistration(res.phoneVerificationToken);
+      } else {
+        toast.error(t("ತಪ್ಪಾದ ಅಥವಾ ಅವಧಿ ಮೀರಿದ OTP", "Invalid or expired OTP"));
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t("ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ", "Verification failed"));
+    } finally {
+      setPhoneVerifying(false);
+    }
+  };
+
+  // ── Registration: Step 5 — create account ──
+  const completeRegistration = async (phoneVerificationToken?: string) => {
     setLoading(true);
     const fullPhone = `+91${cleanPhone()}`;
     try {
@@ -209,6 +268,7 @@ export default function LoginPage() {
         location: geo?.area || undefined,
         district: geo?.district || undefined,
         taluk: geo?.taluk || undefined,
+        phoneVerificationToken,
       });
       login(res);
       toast.success(t("ನೋಂದಣಿ ಆಗಿದೆ", "Registered"));
@@ -262,6 +322,8 @@ export default function LoginPage() {
     setIsRegister(!isRegister);
     setRegStep("form");
     setOtp("");
+    setPhoneCode("");
+    setResendIn(0);
     setEmailVerified(false);
   };
 
@@ -307,7 +369,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {!(isRegister && regStep === "otp") && !showPasswordAuth && (
+        {!inOtpFlow && !showPasswordAuth && (
           <div className="space-y-4 py-1">
 
             <div className="flex justify-center">
@@ -340,21 +402,74 @@ export default function LoginPage() {
         )}
 
         {/* ─── Phone/password auth (collapsed by default) ─── */}
-        {(showPasswordAuth || (isRegister && regStep === "otp")) && (
+        {(showPasswordAuth || inOtpFlow) && (
         <>
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-foreground text-base">
             {isRegister ? t("ನೋಂದಣಿ", "Register") : t("ಲಾಗಿನ್", "Login")}
           </h2>
-          {!(isRegister && regStep === "otp") && (
+          {!inOtpFlow && (
             <button onClick={() => { setShowPasswordAuth(false); setIsRegister(false); }} className="text-xs text-muted-foreground hover:text-primary">
               ← {t("Google ಬಳಸಿ", "Use Google")}
             </button>
           )}
         </div>
 
-        {/* ─── OTP verification step ─── */}
-        {isRegister && regStep === "otp" ? (
+        {/* ─── Phone (SMS) OTP verification step ─── */}
+        {isRegister && regStep === "phone" ? (
+          <div className="space-y-4">
+            <div className="text-center">
+              <Smartphone className="mx-auto text-primary mb-2" size={36} />
+              <p className="text-sm font-medium text-foreground">{t("ಮೊಬೈಲ್ OTP ನಮೂದಿಸಿ", "Enter mobile OTP")}</p>
+              <p className="text-xs text-muted-foreground mt-1 px-2">+91 {cleanPhone()}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {t("ಗೆ SMS ಮೂಲಕ ಕಳುಹಿಸಿದ 6-ಅಂಕಿಯ ಕೋಡ್", "6-digit code sent by SMS to this number")}
+              </p>
+            </div>
+
+            <input
+              name="phoneCode"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={phoneCode}
+              onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="000000"
+              maxLength={6}
+              className="w-full h-14 rounded-lg border border-input bg-background text-center text-3xl font-semibold tracking-[0.4em] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground/40 placeholder:tracking-[0.4em]"
+            />
+
+            <Button
+              onClick={handleVerifyPhoneOtp}
+              disabled={phoneVerifying || loading}
+              className="w-full h-11 bg-primary text-sm sm:text-base"
+            >
+              {(phoneVerifying || loading) ? (
+                <>{t("ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...", "Verifying...")}<LeafDots className="ml-1.5" /></>
+              ) : (
+                <span className="truncate">{t("ಪರಿಶೀಲಿಸಿ & ನೋಂದಾಯಿಸಿ", "Verify & Register")}</span>
+              )}
+            </Button>
+
+            <button
+              onClick={handleSendPhoneOtp}
+              disabled={phoneSending || resendActive}
+              className="w-full text-center text-sm text-primary hover:underline disabled:opacity-60 disabled:no-underline"
+            >
+              {phoneSending
+                ? t("ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ...", "Sending...")
+                : resendActive
+                  ? t(`${resendIn} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಮತ್ತೆ ಕಳುಹಿಸಿ`, `Resend OTP in ${resendIn}s`)
+                  : t("OTP ಮತ್ತೆ ಕಳುಹಿಸಿ", "Resend OTP")}
+            </button>
+            <button
+              onClick={() => { setRegStep("form"); setPhoneCode(""); }}
+              className="w-full text-center text-xs text-muted-foreground hover:underline"
+            >
+              ← {t("ವಿವರ ಬದಲಾಯಿಸಿ", "Edit details")}
+            </button>
+          </div>
+        ) : isRegister && regStep === "otp" ? (
           <div className="space-y-4">
             <div className="text-center">
               <MailCheck className="mx-auto text-primary mb-2" size={36} />

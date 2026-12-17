@@ -9,6 +9,19 @@ const API_BASE =
     ? ""
     : (process.env.NEXT_PUBLIC_API_URL || "https://dealspot-backend.onrender.com");
 
+// Error thrown for non-2xx responses; carries the HTTP status and, for 429s,
+// the server's retryAfterSeconds.
+export class ApiError extends Error {
+  status: number;
+  retryAfterSeconds?: number;
+  constructor(message: string, status: number, retryAfterSeconds?: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 class ApiClient {
   public getToken(): string | null {
     if (typeof window === "undefined") return null;
@@ -111,11 +124,13 @@ class ApiClient {
 
     if (!response.ok) {
       let errorMsg = "";
+      let retryAfterSeconds: number | undefined;
       try {
         const text = await response.text();
         if (text) {
           try {
             const data = JSON.parse(text);
+            if (typeof data.retryAfterSeconds === "number") retryAfterSeconds = data.retryAfterSeconds;
             if (data.details && typeof data.details === "object") {
               errorMsg = Object.values(data.details).join(", ");
             } else {
@@ -149,7 +164,7 @@ class ApiClient {
         }
       }
 
-      throw new Error(errorMsg);
+      throw new ApiError(errorMsg, response.status, retryAfterSeconds);
     }
 
     return response.json();
@@ -252,6 +267,7 @@ class ApiClient {
     district?: string;
     taluk?: string;
     recaptchaToken?: string;
+    phoneVerificationToken?: string;
   }) {
     const res = await this.request<AuthResponseData>("/api/auth/register", {
       method: "POST",
@@ -289,19 +305,19 @@ class ApiClient {
     this.clearTokens();
   }
 
-  // OTP
-  async sendOtp(phone: string) {
-    return this.request<{ message: string; otp?: string }>("/api/auth/otp/send", {
-      method: "POST",
-      body: JSON.stringify({ phone }),
-    });
+  // Phone OTP (StartMessaging via backend). The code is never returned.
+  async sendPhoneOtp(phone: string) {
+    return this.request<{ message: string; resendAfterSeconds: number; expiresInSeconds: number }>(
+      "/api/auth/phone-otp/send",
+      { method: "POST", body: JSON.stringify({ phone }) }
+    );
   }
 
-  async verifyOtp(phone: string, otp: string) {
-    return this.request<{ verified: boolean }>("/api/auth/otp/verify", {
-      method: "POST",
-      body: JSON.stringify({ phone, otp }),
-    });
+  async verifyPhoneOtp(phone: string, code: string) {
+    return this.request<{ verified: boolean; phoneVerificationToken: string; expiresInSeconds: number }>(
+      "/api/auth/phone-otp/verify",
+      { method: "POST", body: JSON.stringify({ phone, code }) }
+    );
   }
 
   // Email OTP (registration)
