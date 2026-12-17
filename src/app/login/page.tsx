@@ -47,6 +47,8 @@ export default function LoginPage() {
 
   // Phone OTP state (SMS code is never shown; it only arrives on the phone)
   const [phoneCode, setPhoneCode] = useState("");
+  // Proof from a successful phone verify; kept so a failed register can be retried without a new SMS.
+  const [phoneToken, setPhoneToken] = useState<string | null>(null);
   const [phoneSending, setPhoneSending] = useState(false);
   const [phoneVerifying, setPhoneVerifying] = useState(false);
   const [resendIn, setResendIn] = useState(0);
@@ -216,7 +218,7 @@ export default function LoginPage() {
     setPhoneSending(true);
     try {
       const res = await api.sendPhoneOtp(`+91${cleanPhone()}`);
-      setPhoneCode("");
+      setPhoneCode(""); setPhoneToken(null);
       setResendIn(res.resendAfterSeconds || 60);
       setRegStep("phone");
       toast.success(t("ನಿಮ್ಮ ಮೊಬೈಲ್‌ಗೆ OTP ಕಳುಹಿಸಲಾಗಿದೆ", "OTP sent to your mobile number"));
@@ -234,14 +236,19 @@ export default function LoginPage() {
 
   // ── Registration: Step 4 — verify the SMS code, then register ──
   const handleVerifyPhoneOtp = async () => {
-    if (phoneCode.trim().length !== 6) {
+    if (!phoneToken && phoneCode.trim().length !== 6) {
       toast.error(t("6 ಅಂಕಿಗಳ OTP ನಮೂದಿಸಿ", "Enter the 6-digit OTP"));
       return;
     }
     setPhoneVerifying(true);
     try {
+      if (phoneToken) {
+        await completeRegistration(phoneToken);
+        return;
+      }
       const res = await api.verifyPhoneOtp(`+91${cleanPhone()}`, phoneCode.trim());
       if (res.verified && res.phoneVerificationToken) {
+        setPhoneToken(res.phoneVerificationToken);
         toast.success(t("ಮೊಬೈಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ", "Mobile number verified"));
         await completeRegistration(res.phoneVerificationToken);
       } else {
@@ -274,6 +281,8 @@ export default function LoginPage() {
       toast.success(t("ನೋಂದಣಿ ಆಗಿದೆ", "Registered"));
       router.push("/home");
     } catch (err: unknown) {
+      // The proof is spent or rejected: the user has to verify the number again.
+      if (err instanceof Error && /verif/i.test(err.message)) setPhoneToken(null);
       toast.error(err instanceof Error ? err.message : t("ಏನೋ ತಪ್ಪಾಗಿದೆ", "Something went wrong"));
     } finally {
       setLoading(false);
@@ -322,7 +331,7 @@ export default function LoginPage() {
     setIsRegister(!isRegister);
     setRegStep("form");
     setOtp("");
-    setPhoneCode("");
+    setPhoneCode(""); setPhoneToken(null);
     setResendIn(0);
     setEmailVerified(false);
   };
@@ -463,7 +472,7 @@ export default function LoginPage() {
                   : t("OTP ಮತ್ತೆ ಕಳುಹಿಸಿ", "Resend OTP")}
             </button>
             <button
-              onClick={() => { setRegStep("form"); setPhoneCode(""); }}
+              onClick={() => { setRegStep("form"); setPhoneCode(""); setPhoneToken(null); }}
               className="w-full text-center text-xs text-muted-foreground hover:underline"
             >
               ← {t("ವಿವರ ಬದಲಾಯಿಸಿ", "Edit details")}
