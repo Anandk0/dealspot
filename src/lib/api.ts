@@ -320,21 +320,6 @@ class ApiClient {
     );
   }
 
-  // Email OTP (registration)
-  async sendEmailOtp(email: string) {
-    return this.request<{ message: string; otp?: string }>("/api/auth/email-otp/send", {
-      method: "POST",
-      body: JSON.stringify({ email }),
-    });
-  }
-
-  async verifyEmailOtp(email: string, otp: string) {
-    return this.request<{ verified: boolean }>("/api/auth/email-otp/verify", {
-      method: "POST",
-      body: JSON.stringify({ email, otp }),
-    });
-  }
-
   // ─── Listings ───────────────────────────────────────────
   // Location-prioritized feed: taluk first, then district, then the rest.
   async getFeed(district?: string | null, taluk?: string | null, page = 0, size = 20) {
