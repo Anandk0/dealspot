@@ -139,10 +139,6 @@ export default function AgentRegistration() {
         registeredAt: new Date().toISOString(),
       };
 
-      // Save agent profile locally
-      localStorage.setItem(storageKey, JSON.stringify(newAgent));
-      setAgentProfile(newAgent);
-
       // Also create an Agent listing in the backend if logged in
       if (api.getToken()) {
         try {
@@ -160,11 +156,19 @@ export default function AgentRegistration() {
             photoFile ? [photoFile] : undefined
           );
         } catch (err: unknown) {
-          // Photo problems (unreadable / too large / wrong type) must be shown, not hidden.
-          toast.error(err instanceof Error ? err.message : "ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ");
-          return;
+          // Photo problems (unreadable / too large / wrong type) must be shown and
+          // stop registration. Other backend errors stay best-effort as before.
+          const msg = err instanceof Error ? err.message : "";
+          if (msg.includes("ಫೋಟೋ")) {
+            toast.error(msg);
+            return;
+          }
         }
       }
+
+      // Save agent profile locally (only after photo checks passed)
+      localStorage.setItem(storageKey, JSON.stringify(newAgent));
+      setAgentProfile(newAgent);
 
       toast.success("ನೀವು ಅಧಿಕೃತ ಏಜೆಂಟ್ ಆಗಿ ನೋಂದಾಯಿಸಿದ್ದೀರಿ");
     } catch (err: unknown) {

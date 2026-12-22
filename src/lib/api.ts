@@ -37,7 +37,15 @@ async function prepareFormData(fd: FormData, keepPng: boolean): Promise<FormData
   const out = new FormData();
   const errors: string[] = [];
   for (const [key, value] of Array.from(fd.entries())) {
-    if (typeof value === "string" || !value.type.startsWith("image/")) {
+    // Browsers often report an empty MIME type for HEIC/HEIF, so also match by
+    // part name and file extension.
+    const isImage =
+      typeof value !== "string" &&
+      !value.type.startsWith("audio/") &&
+      (value.type.startsWith("image/") ||
+        /^(images?|aadhaarImages|licenceImages)$/i.test(key) && !/\.(webm|mp3|m4a|ogg|wav|aac)$/i.test(value.name) ||
+        /\.(jpe?g|png|webp|heic|heif)$/i.test(value.name));
+    if (typeof value === "string" || !isImage) {
       out.append(key, value);
       continue;
     }
