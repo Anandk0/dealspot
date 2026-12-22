@@ -16,10 +16,12 @@ function isChunkError(error: Error) {
 // new build.
 export default function Error({
   error,
-  unstable_retry,
+  retry,
+  reset,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry?: () => void;
+  reset: () => void;
 }) {
   useEffect(() => {
     console.error(error);
@@ -48,7 +50,7 @@ export default function Error({
         </p>
         <button
           type="button"
-          onClick={() => unstable_retry()}
+          onClick={() => (retry ?? reset)()}
           className="inline-flex items-center justify-center mt-8 h-10 px-5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors duration-200 ease-out focus-visible:ring-2 focus-visible:ring-ring"
         >
           ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ / Try again
