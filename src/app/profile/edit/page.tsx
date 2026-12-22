@@ -31,10 +31,6 @@ export default function EditProfilePage() {
       toast.error("ಚಿತ್ರ ಫೈಲ್ ಮಾತ್ರ (Please choose an image)");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("ಗರಿಷ್ಠ 5MB (Max 5MB)");
-      return;
-    }
     setUploading(true);
     try {
       const updated = await api.uploadProfileImage(file);

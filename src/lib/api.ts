@@ -1,4 +1,4 @@
-import { compressImages } from "./compressImage";
+import { prepareImages, MSG_PHOTO_TOO_LARGE, MSG_PHOTO_TYPE } from "./compressImage";
 
 // In the browser we call relative "/api/..." paths so requests go to the same
 // origin the app is served from — Next.js rewrites() then proxies them to the
@@ -22,6 +22,32 @@ export class ApiError extends Error {
   }
 }
 
+// Map the backend's upload rejections to bilingual messages. Matches only the
+// upload-specific texts (not e.g. "Price is too large").
+function mapUploadError(msg: string): string {
+  if (/File is too large|Maximum size is 5 ?MB|Upload size too large/i.test(msg)) return MSG_PHOTO_TOO_LARGE;
+  if (/Unsupported file type|Only JPG, PNG/i.test(msg)) return MSG_PHOTO_TYPE;
+  return msg;
+}
+
+// Shrink/convert every image File in a FormData to JPEG (PNG kept for category
+// icons) before upload. Non-image files (e.g. chat audio) are left alone. If
+// any image can't be used, nothing is sent and a bilingual error is thrown.
+async function prepareFormData(fd: FormData, keepPng: boolean): Promise<FormData> {
+  const out = new FormData();
+  const errors: string[] = [];
+  for (const [key, value] of Array.from(fd.entries())) {
+    if (typeof value === "string" || !value.type.startsWith("image/")) {
+      out.append(key, value);
+      continue;
+    }
+    const res = await prepareImages([value as File], { keepPng });
+    if (res.files[0]) out.append(key, res.files[0]);
+    else errors.push(...res.errors);
+  }
+  if (errors.length > 0) throw new Error(errors.join("\n"));
+  return out;
+}
 class ApiClient {
   public getToken(): string | null {
     if (typeof window === "undefined") return null;
@@ -73,6 +99,9 @@ class ApiClient {
   }
 
   private async request<T>(endpoint: string, options: RequestInit = {}, retry = true): Promise<T> {
+    if (retry && typeof FormData !== "undefined" && options.body instanceof FormData) {
+      options = { ...options, body: await prepareFormData(options.body, endpoint.includes("/categories/upload-image")) };
+    }
     const token = this.getToken();
     const headers: Record<string, string> = {
       ...(options.headers as Record<string, string>),
@@ -164,7 +193,7 @@ class ApiClient {
         }
       }
 
-      throw new ApiError(errorMsg, response.status, retryAfterSeconds);
+      throw new ApiError(mapUploadError(errorMsg), response.status, retryAfterSeconds);
     }
 
     return response.json();
@@ -251,7 +280,7 @@ class ApiClient {
         }
       }
 
-      throw new Error(errorMsg);
+      throw new Error(mapUploadError(errorMsg));
     }
 
     return response.text();
@@ -378,10 +407,10 @@ class ApiClient {
     const formData = new FormData();
     formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));
     if (images && images.length > 0) {
-      const compressed = await compressImages(images);
-      compressed.forEach((img) => formData.append("images", img));
+      // Shrunk/converted to JPEG centrally in request() before sending.
+      images.forEach((img) => formData.append("images", img));
     }
-    // Private identity documents — sent uncompressed, never part of `images`.
+    // Private identity documents — shrunk in request(), never part of `images`.
     (aadhaarImages || []).forEach((f) => formData.append("aadhaarImages", f));
     (licenceImages || []).forEach((f) => formData.append("licenceImages", f));
     return this.request<ListingData>("/api/listings", {
@@ -398,8 +427,8 @@ class ApiClient {
     const formData = new FormData();
     formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));
     if (images && images.length > 0) {
-      const compressed = await compressImages(images);
-      compressed.forEach((img) => formData.append("images", img));
+      // Shrunk/converted to JPEG centrally in request() before sending.
+      images.forEach((img) => formData.append("images", img));
     }
     (aadhaarImages || []).forEach((f) => formData.append("aadhaarImages", f));
     (licenceImages || []).forEach((f) => formData.append("licenceImages", f));

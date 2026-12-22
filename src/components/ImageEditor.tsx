@@ -15,7 +15,8 @@ const MAX_IMAGES = 5;
  * enforcing a combined cap of {@link MAX_IMAGES}. On submit the parent sends
  * `existingUrls` as the kept list and `newFiles` as the uploads.
  */
-import { compressImages } from "@/lib/compressImage";
+import { prepareImages } from "@/lib/compressImage";
+import { toast } from "sonner";
 
 export default function ImageEditor({
   existingUrls,
@@ -39,7 +40,8 @@ export default function ImageEditor({
 
     setCompressing(true);
     try {
-      const picked = await compressImages(rawPicked);
+      const { files: picked, errors } = await prepareImages(rawPicked);
+      errors.forEach((m) => toast.error(m));
       if (total + picked.length > MAX_IMAGES) {
         onChangeNew([...newFiles, ...picked].slice(0, MAX_IMAGES - existingUrls.length));
       } else {
