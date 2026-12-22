@@ -159,8 +159,10 @@ export default function AgentRegistration() {
             },
             photoFile ? [photoFile] : undefined
           );
-        } catch {
-          // backend sync is best-effort for UI
+        } catch (err: unknown) {
+          // Photo problems (unreadable / too large / wrong type) must be shown, not hidden.
+          toast.error(err instanceof Error ? err.message : "ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ");
+          return;
         }
       }
 

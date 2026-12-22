@@ -33,6 +33,12 @@ export interface PrepareResult {
 }
 
 class PrepareError extends Error {}
+// Files this module already produced; never re-encoded a second time.
+const prepared = new WeakSet<File>();
+async function isRealJpeg(file: File): Promise<boolean> {
+  const b = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+  return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+}
 
 function undecodable(name: string) {
   return new PrepareError(
@@ -100,13 +106,9 @@ async function prepareOne(file: File, opts: PrepareOptions): Promise<File> {
   if (!file.type.startsWith("image/") && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) {
     throw new PrepareError(`${MSG_PHOTO_TYPE}: ${file.name}`);
   }
+  if (prepared.has(file)) return file;
   const wantPng = !!opts.keepPng && (file.type === "image/png" || /\.png$/i.test(file.name));
   const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
-
-  // Small JPEGs (and small PNGs when PNG is wanted) can go as they are.
-  if (file.size <= SKIP_JPEG_BYTES && (file.type === "image/jpeg" || (wantPng && file.type === "image/png"))) {
-    return file;
-  }
 
   let d: Decoded;
   try {
@@ -120,11 +122,23 @@ async function prepareOne(file: File, opts: PrepareOptions): Promise<File> {
   }
 
   try {
+    // Small, real JPEGs within the size limit keep their bytes (no extra lossy pass).
+    if (
+      !wantPng &&
+      file.size <= SKIP_JPEG_BYTES &&
+      Math.max(d.width, d.height) <= MAX_DIMENSION &&
+      (await isRealJpeg(file))
+    ) {
+      prepared.add(file);
+      return file;
+    }
     if (wantPng) {
       for (const edge of [MAX_DIMENSION, 1200, 800]) {
         const blob = await render(d, edge, "image/png");
         if (blob && blob.size <= SAFE_BYTES) {
-          return new File([blob], `${baseName}.png`, { type: "image/png" });
+          const out = new File([blob], `${baseName}.png`, { type: "image/png" });
+          prepared.add(out);
+          return out;
         }
       }
       throw tooLarge(file.name);
@@ -137,7 +151,9 @@ async function prepareOne(file: File, opts: PrepareOptions): Promise<File> {
       const blob = await render(d, edge, "image/jpeg", q);
       if (!blob) throw undecodable(file.name);
       if (blob.size <= SAFE_BYTES) {
-        return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+        const out = new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+        prepared.add(out);
+        return out;
       }
     }
     throw tooLarge(file.name);

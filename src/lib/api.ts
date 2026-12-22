@@ -45,7 +45,7 @@ async function prepareFormData(fd: FormData, keepPng: boolean): Promise<FormData
     if (res.files[0]) out.append(key, res.files[0]);
     else errors.push(...res.errors);
   }
-  if (errors.length > 0) throw new Error(errors.join("\n"));
+  if (errors.length > 0) throw new Error(errors[0]); // single message: toasts do not render newlines
   return out;
 }
 class ApiClient {
