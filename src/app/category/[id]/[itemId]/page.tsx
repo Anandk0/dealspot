@@ -17,7 +17,10 @@ const BACKEND_URL =
 // handling), "ok" → valid listing.
 async function listingStatus(listingId: number): Promise<"ok" | "notfound" | "unknown"> {
   try {
-    const res = await fetch(`${BACKEND_URL}/api/listings/${listingId}`, { cache: "no-store" });
+    const res = await fetch(`${BACKEND_URL}/api/listings/${listingId}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000), // slow/cold backend: render the client page instead of hanging
+    });
     if (res.status === 404) return "notfound";
     if (res.ok) {
       const listing = await res.json();
