@@ -252,7 +252,6 @@ export default function HomePage() {
         <section className="w-full min-w-0">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {displayCategories.map((cat) => {
-              const CatIcon = getCategoryLucideIcon(cat.id);
               return (
               <Link
                 key={cat.id}
@@ -267,10 +266,6 @@ export default function HomePage() {
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                  {/* Icon badge */}
-                  <div className="absolute top-2 left-2 w-8 h-8 rounded-lg bg-card/95 text-foreground flex items-center justify-center">
-                    <CatIcon size={16} strokeWidth={1.5} />
-                  </div>
                 </div>
                 <div className="p-3">
                   <span className="text-sm font-medium text-foreground block leading-tight truncate">{primaryName(cat)}</span>
