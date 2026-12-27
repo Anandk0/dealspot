@@ -17,6 +17,7 @@ export default function EditProfilePage() {
   const [name, setName] = useState(user?.name || "");
   const [location, setLocation] = useState(user?.location || "");
   const [district, setDistrict] = useState(user?.district || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [saving, setSaving] = useState(false);
 
   // Profile image upload
@@ -47,14 +48,25 @@ export default function EditProfilePage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedEmail = email.trim();
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast.error("ಸರಿಯಾದ ಇಮೇಲ್ ನಮೂದಿಸಿ ಅಥವಾ ಖಾಲಿ ಬಿಡಿ (Enter a valid email or leave it empty)");
+      return;
+    }
     setSaving(true);
     try {
-      await api.updateProfile({ name, location, district });
+      const payload: Record<string, string> = { name, location, district };
+      // Send email only when it changed; "" clears it (the backend decides if that is allowed).
+      if (trimmedEmail !== (user?.email || "")) payload.email = trimmedEmail;
+      await api.updateProfile(payload);
       await refreshProfile();
       toast.success("ಪ್ರೊಫೈಲ್ ಉಳಿಸಲಾಗಿದೆ (Profile saved)");
       router.push("/profile");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to save profile";
+      let msg = err instanceof Error ? err.message : "Failed to save profile";
+      if (err instanceof Error && /e-?mail/i.test(err.message) && /(use|exist|taken|registered|duplicate)/i.test(err.message)) {
+        msg = "ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ (This email is already in use)";
+      }
       toast.error(msg);
     } finally {
       setSaving(false);
@@ -110,6 +122,10 @@ export default function EditProfilePage() {
               <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">ಫೋನ್ (Phone)</label>
                 <Input value={user?.phone || ""} className="h-11 bg-muted" disabled />
+              </div>
+              <div>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">ಇಮೇಲ್ (ಐಚ್ಛಿಕ) / Email (optional)</label>
+                <Input type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@example.com" className="h-11 bg-background" />
               </div>
               <div>
                 <label className="text-sm font-medium text-foreground mb-1.5 block">ಸ್ಥಳ (Location)</label>

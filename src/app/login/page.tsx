@@ -163,8 +163,8 @@ export default function LoginPage() {
       toast.error(t("ಹೆಸರು ಅಗತ್ಯ", "Name is required"));
       return;
     }
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      toast.error(t("ಸರಿಯಾದ ಇಮೇಲ್ ನಮೂದಿಸಿ", "Enter a valid email"));
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      toast.error(t("ಸರಿಯಾದ ಇಮೇಲ್ ನಮೂದಿಸಿ ಅಥವಾ ಖಾಲಿ ಬಿಡಿ", "Enter a valid email or leave it empty"));
       return;
     }
     if (!validateBaseFields()) return;
@@ -241,7 +241,7 @@ export default function LoginPage() {
         phone: fullPhone,
         password: form.password,
         name: form.name.trim(),
-        email: form.email.trim(),
+        email: form.email.trim() || undefined,
         // GPS-detected location (mandatory). `location` carries the area label.
         location: geo?.area || undefined,
         district: geo?.district || undefined,
@@ -261,6 +261,12 @@ export default function LoginPage() {
       }
       // The proof is spent or rejected: the user has to verify the number again.
       if (err instanceof Error && /verif/i.test(err.message)) setPhoneToken(null);
+      if (err instanceof Error && /e-?mail/i.test(err.message)) {
+        toast.error(/(use|exist|taken|registered|duplicate)/i.test(err.message)
+          ? t("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ", "This email is already in use")
+          : t("ಸರಿಯಾದ ಇಮೇಲ್ ನಮೂದಿಸಿ ಅಥವಾ ಖಾಲಿ ಬಿಡಿ", "Enter a valid email or leave it empty"));
+        return;
+      }
       toast.error(err instanceof Error ? err.message : t("ಏನೋ ತಪ್ಪಾಗಿದೆ", "Something went wrong"));
     } finally {
       setLoading(false);
@@ -525,7 +531,7 @@ export default function LoginPage() {
                   <Input name="name" value={form.name} onChange={handleChange} placeholder={t("ನಿಮ್ಮ ಹೆಸರು", "Your name")} className="h-11" />
                 </div>
                 <div>
-                  <label className="text-sm text-muted-foreground mb-1 block">{t("ಇಮೇಲ್", "Email")} *</label>
+                  <label className="text-sm text-muted-foreground mb-1 block">{t("ಇಮೇಲ್ (ಐಚ್ಛಿಕ)", "Email (optional)")}</label>
                   <Input name="email" type="email" value={form.email} onChange={handleChange} placeholder="email@example.com" className="h-11" />
                 </div>
               </>
