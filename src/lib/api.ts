@@ -1,5 +1,14 @@
 import { prepareImages, MSG_PHOTO_TOO_LARGE, MSG_PHOTO_TYPE } from "./compressImage";
 
+// Consent sent with sign-up (see the consent API contract). Built by buildConsentPayload().
+export type ConsentPayload = {
+  accepted: boolean;
+  acknowledgedRisk: boolean;
+  version: string;
+  language: "kn" | "en";
+  platform: "web";
+};
+
 // In the browser we call relative "/api/..." paths so requests go to the same
 // origin the app is served from — Next.js rewrites() then proxies them to the
 // backend. This avoids CORS and stale-IP issues entirely.
@@ -14,11 +23,13 @@ const API_BASE =
 export class ApiError extends Error {
   status: number;
   retryAfterSeconds?: number;
-  constructor(message: string, status: number, retryAfterSeconds?: number) {
+  code?: string;
+  constructor(message: string, status: number, retryAfterSeconds?: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.code = code;
   }
 }
 
@@ -162,12 +173,14 @@ class ApiClient {
     if (!response.ok) {
       let errorMsg = "";
       let retryAfterSeconds: number | undefined;
+      let errorCode: string | undefined;
       try {
         const text = await response.text();
         if (text) {
           try {
             const data = JSON.parse(text);
             if (typeof data.retryAfterSeconds === "number") retryAfterSeconds = data.retryAfterSeconds;
+            if (typeof data.code === "string") errorCode = data.code;
             if (data.details && typeof data.details === "object") {
               errorMsg = Object.values(data.details).join(", ");
             } else {
@@ -201,7 +214,7 @@ class ApiClient {
         }
       }
 
-      throw new ApiError(mapUploadError(errorMsg), response.status, retryAfterSeconds);
+      throw new ApiError(mapUploadError(errorMsg), response.status, retryAfterSeconds, errorCode);
     }
 
     return response.json();
@@ -305,6 +318,7 @@ class ApiClient {
     taluk?: string;
     recaptchaToken?: string;
     phoneVerificationToken?: string;
+    consent?: ConsentPayload;
   }) {
     const res = await this.request<AuthResponseData>("/api/auth/register", {
       method: "POST",
@@ -324,10 +338,10 @@ class ApiClient {
   }
 
   // Sign in / up with a Google ID token obtained in the browser.
-  async loginWithGoogle(idToken: string) {
+  async loginWithGoogle(idToken: string, consent?: ConsentPayload) {
     const res = await this.request<AuthResponseData>("/api/auth/google", {
       method: "POST",
-      body: JSON.stringify({ idToken }),
+      body: JSON.stringify(consent ? { idToken, consent } : { idToken }),
     });
     this.setTokens(res.token, res.refreshToken);
     return res;

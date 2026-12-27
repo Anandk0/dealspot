@@ -112,6 +112,11 @@ export default function SettingsPage() {
             <span className="flex-1 text-sm font-medium text-foreground">{t("ನಿಯಮಗಳು & ಷರತ್ತುಗಳು", "Terms & Conditions")}</span>
             <ChevronRight size={18} className="text-muted-foreground shrink-0" />
           </Link>
+          <Link href="/disclaimer" className="flex items-center gap-3.5 px-4 py-4 sm:px-5 hover:bg-muted/50 transition-colors border-b border-border">
+            <FileText size={20} className="text-muted-foreground shrink-0" />
+            <span className="flex-1 text-sm font-medium text-foreground">{t("ಹಕ್ಕುತ್ಯಾಗ", "Disclaimer")}</span>
+            <ChevronRight size={18} className="text-muted-foreground shrink-0" />
+          </Link>
           <Link href="/about" className="flex items-center gap-3.5 px-4 py-4 sm:px-5 hover:bg-muted/50 transition-colors border-b border-border">
             <Info size={20} className="text-muted-foreground shrink-0" />
             <span className="flex-1 text-sm font-medium text-foreground">{t("ನಮ್ಮ ಬಗ್ಗೆ", "About Us")}</span>

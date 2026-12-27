@@ -11,6 +11,8 @@ import { LocateFixed, MapPin, Check, AlertCircle, Smartphone } from "lucide-reac
 import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { lookupPincode } from "@/lib/pincode";
+import ConsentBlock, { EMPTY_CONSENT, buildConsentPayload, consentErrorMessage, type ConsentValue } from "@/components/ConsentBlock";
+import Link from "next/link";
 
 // Registration steps: form → phone (SMS OTP) → done
 type RegStep = "form" | "phone";
@@ -57,6 +59,14 @@ export default function LoginPage() {
   }, [resendActive]);
 
   const inOtpFlow = isRegister && regStep === "phone";
+  // Consent (Terms/Privacy/Disclaimer + risk acknowledgment). Required before any sign-up.
+  const [consent, setConsent] = useState<ConsentValue>(EMPTY_CONSENT);
+  const [consentShowError, setConsentShowError] = useState(false);
+  const consentOk = consent.accepted && consent.risk;
+  // New Google user: the idToken is kept in memory only until consent is given. No account exists yet.
+  const [googleToken, setGoogleToken] = useState<string | null>(null);
+  const [googleConsent, setGoogleConsent] = useState<ConsentValue>(EMPTY_CONSENT);
+  const [googleShowError, setGoogleShowError] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -158,6 +168,12 @@ export default function LoginPage() {
       return;
     }
     if (!validateBaseFields()) return;
+    // Consent is mandatory: no OTP is sent and no account is created until both boxes are ticked.
+    if (!consentOk) {
+      setConsentShowError(true);
+      toast.error(t("ಮುಂದುವರಿಯಲು ಎರಡೂ ಪೆಟ್ಟಿಗೆಗಳನ್ನು ಟಿಕ್ ಮಾಡಿ", "Tick both boxes to continue"));
+      return;
+    }
     // Location is mandatory for registration — must be detected via GPS.
     if (!geo) {
       setGeoError(t("ಮುಂದುವರಿಯಲು ನಿಮ್ಮ ಲೊಕೇಶನ್ ಪತ್ತೆ ಮಾಡಿ", "Please detect your location to continue"));
@@ -231,11 +247,18 @@ export default function LoginPage() {
         district: geo?.district || undefined,
         taluk: geo?.taluk || undefined,
         phoneVerificationToken,
+        consent: buildConsentPayload(lang),
       });
       login(res);
       toast.success(t("ನೋಂದಣಿ ಆಗಿದೆ", "Registered"));
       router.push("/home");
     } catch (err: unknown) {
+      const consentMsg = err instanceof ApiError ? consentErrorMessage(err.code, t) : null;
+      if (consentMsg) {
+        // Consent was rejected before the phone proof was used, so the proof is still valid.
+        toast.error(consentMsg);
+        return;
+      }
       // The proof is spent or rejected: the user has to verify the number again.
       if (err instanceof Error && /verif/i.test(err.message)) setPhoneToken(null);
       toast.error(err instanceof Error ? err.message : t("ಏನೋ ತಪ್ಪಾಗಿದೆ", "Something went wrong"));
@@ -254,7 +277,41 @@ export default function LoginPage() {
       // New Google users with no phone yet → onboarding; otherwise home.
       router.push(res.needsOnboarding ? "/onboarding" : "/home");
     } catch (err: unknown) {
+      // New Google user with no consent yet: nothing was created. Ask for consent, then repeat the call.
+      if (err instanceof ApiError && (err.code === "CONSENT_REQUIRED" || err.code === "CONSENT_VERSION_MISMATCH")) {
+        setGoogleToken(idToken);
+        setGoogleConsent(EMPTY_CONSENT);
+        setGoogleShowError(false);
+        return;
+      }
       toast.error(err instanceof Error ? err.message : t("Google ಸೈನ್ ಇನ್ ವಿಫಲ", "Google sign-in failed"));
+    } finally {
+      setLoading(false);
+    }
+  };
+  // New Google user accepted: repeat the call with the same idToken plus consent.
+  const handleGoogleConsentContinue = async () => {
+    if (!googleToken) return;
+    if (!(googleConsent.accepted && googleConsent.risk)) {
+      setGoogleShowError(true);
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await api.loginWithGoogle(googleToken, buildConsentPayload(lang));
+      setGoogleToken(null);
+      login(res);
+      toast.success(t("ಸೈನ್ ಇನ್ ಆಗಿದೆ", "Signed in"));
+      router.push(res.needsOnboarding ? "/onboarding" : "/home");
+    } catch (err: unknown) {
+      const consentMsg = err instanceof ApiError ? consentErrorMessage(err.code, t) : null;
+      if (consentMsg) {
+        toast.error(consentMsg);
+      } else {
+        // Most likely the Google token expired: start again.
+        setGoogleToken(null);
+        toast.error(t("ದಯವಿಟ್ಟು ಮತ್ತೆ Google ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ", "Please sign in with Google again"));
+      }
     } finally {
       setLoading(false);
     }
@@ -331,7 +388,30 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {!inOtpFlow && !showPasswordAuth && (
+        {googleToken && (
+          <div className="space-y-4 py-1" data-testid="google-consent">
+            <p className="text-sm text-foreground text-center">
+              {t("ಹೊಸ ಖಾತೆ ರಚಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಒಪ್ಪಿಗೆ ಬೇಕು", "Your consent is needed before we create your account")}
+            </p>
+            <ConsentBlock value={googleConsent} onChange={setGoogleConsent} showError={googleShowError} />
+            <Button
+              onClick={handleGoogleConsentContinue}
+              disabled={loading || !(googleConsent.accepted && googleConsent.risk)}
+              className="w-full h-11 bg-primary text-base"
+              data-testid="google-consent-continue"
+            >
+              {loading ? <>{t("ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ...", "Please wait...")}<LeafDots className="ml-1.5" /></> : t("ಮುಂದುವರಿಸಿ", "Continue")}
+            </Button>
+            <button
+              onClick={() => setGoogleToken(null)}
+              disabled={loading}
+              className="w-full text-center text-xs text-muted-foreground hover:underline"
+            >
+              {t("ರದ್ದುಮಾಡಿ (ಖಾತೆ ರಚಿಸಲಾಗುವುದಿಲ್ಲ)", "Cancel (no account will be created)")}
+            </button>
+          </div>
+        )}
+        {!googleToken && !inOtpFlow && !showPasswordAuth && (
           <div className="space-y-4 py-1">
 
             <div className="flex justify-center">
@@ -343,7 +423,11 @@ export default function LoginPage() {
               </p>
             )}
             <p className="text-center text-xs text-muted-foreground px-4 leading-relaxed">
-              {t("ಮುಂದುವರಿಯುವ ಮೂಲಕ ನೀವು ನಮ್ಮ ನಿಯಮಗಳನ್ನು ಒಪ್ಪುತ್ತೀರಿ", "By continuing you agree to our Terms & Privacy Policy")}
+              <Link href="/terms" className="underline underline-offset-2 hover:text-primary">{t("ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು", "Terms & Conditions")}</Link>
+              {" · "}
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-primary">{t("ಗೌಪ್ಯತಾ ನೀತಿ", "Privacy Policy")}</Link>
+              {" · "}
+              <Link href="/disclaimer" className="underline underline-offset-2 hover:text-primary">{t("ಹಕ್ಕುತ್ಯಾಗ", "Disclaimer")}</Link>
             </p>
 
             {/* Secondary: reveal phone/password login */}
@@ -364,7 +448,7 @@ export default function LoginPage() {
         )}
 
         {/* ─── Phone/password auth (collapsed by default) ─── */}
-        {(showPasswordAuth || inOtpFlow) && (
+        {!googleToken && (showPasswordAuth || inOtpFlow) && (
         <>
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-foreground text-base">
@@ -517,10 +601,12 @@ export default function LoginPage() {
               </div>
             )}
 
+            {isRegister && <ConsentBlock value={consent} onChange={setConsent} showError={consentShowError} />}
             {/* Submit */}
             <Button
               onClick={isRegister ? handleStartRegistration : handleLogin}
-              disabled={loading || phoneSending}
+              disabled={loading || phoneSending || (isRegister && !consentOk)}
+              data-testid="submit-btn"
               className="w-full h-11 bg-primary text-base"
             >
               {(loading || phoneSending) ? (
@@ -543,6 +629,13 @@ export default function LoginPage() {
         </>
         )}
       </div>
+      <p className="relative mt-4 text-center text-xs text-muted-foreground" data-testid="legal-footer">
+        <Link href="/terms" className="hover:text-primary hover:underline">{t("ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು", "Terms & Conditions")}</Link>
+        {" · "}
+        <Link href="/privacy" className="hover:text-primary hover:underline">{t("ಗೌಪ್ಯತಾ ನೀತಿ", "Privacy Policy")}</Link>
+        {" · "}
+        <Link href="/disclaimer" className="hover:text-primary hover:underline">{t("ಹಕ್ಕುತ್ಯಾಗ", "Disclaimer")}</Link>
+      </p>
     </div>
   );
 }
