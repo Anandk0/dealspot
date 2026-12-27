@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useLang } from "@/lib/lang-context";
-import { LocateFixed, MapPin, Check, AlertCircle, Smartphone } from "lucide-react";
+import { LocateFixed, MapPin, Check, AlertCircle, Smartphone, Eye, EyeOff } from "lucide-react";
 import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { lookupPincode } from "@/lib/pincode";
@@ -26,6 +26,7 @@ export default function LoginPage() {
   // Password/phone auth is the secondary option, collapsed by default so
   // Google remains the primary call to action.
   const [showPasswordAuth, setShowPasswordAuth] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     phone: "",
     password: "",
@@ -549,7 +550,19 @@ export default function LoginPage() {
             {/* Password */}
             <div>
               <label className="text-sm text-muted-foreground mb-1 block">{t("ಪಾಸ್‌ವರ್ಡ್", "Password")} *</label>
-              <Input name="password" type="password" value={form.password} onChange={handleChange} placeholder={t("ಕನಿಷ್ಠ 6 ಅಕ್ಷರ", "At least 6 characters")} className="h-11" />
+              <div className="relative">
+            <Input name="password" type={showPassword ? "text" : "password"} value={form.password} onChange={handleChange} placeholder={t("ಕನಿಷ್ಠ 6 ಅಕ್ಷರ", "At least 6 characters")} className="h-11 pr-11" />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? t("ಪಾಸ್‌ವರ್ಡ್ ಮರೆಮಾಡಿ", "Hide password") : t("ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ", "Show password")}
+              aria-pressed={showPassword}
+              data-testid="toggle-password"
+              className="absolute right-0 top-0 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+            </div>
             </div>
 
             {/* Location (register only) — GPS detected, mandatory */}
