@@ -37,6 +37,11 @@ export const CONSENT_TICK_MESSAGE = {
 // The risk sentence comes from the policy pack (Terms, section 1).
 const RISK_SENTENCE = LEGAL_DOCS.terms.sections[0].blocks[2];
 
+const BUY_TRUSTED = {
+  kn: "ನೀವು ನಂಬುವ ಮೂಲಗಳಿಂದ ಮಾತ್ರ ಖರೀದಿಸಿ, ಮತ್ತು ಪಾವತಿಸುವ ಅಥವಾ ಭೇಟಿಯಾಗುವ ಮೊದಲು ಮಾರಾಟಗಾರ ಮತ್ತು ವಸ್ತುವನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  en: "Buy only from sources you trust, and verify the seller and the item before you pay or meet.",
+};
+
 export default function ConsentBlock({
   value,
   onChange,
@@ -58,6 +63,8 @@ export default function ConsentBlock({
           {CONSENT_SUMMARY.map((s, i) => (
             <li key={i}>{t(s.kn, s.en)}</li>
           ))}
+          {/* Owner-requested summary line (not part of the policy documents). Keep identical to the mobile app. */}
+          <li>{t(BUY_TRUSTED.kn, BUY_TRUSTED.en)}</li>
         </ul>
       </div>
       <p className="text-xs text-muted-foreground">
