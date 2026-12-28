@@ -654,6 +654,8 @@ export default function LoginPage() {
         <Link href="/privacy" className="hover:text-primary hover:underline">{t("ಗೌಪ್ಯತಾ ನೀತಿ", "Privacy Policy")}</Link>
         {" · "}
         <Link href="/disclaimer" className="hover:text-primary hover:underline">{t("ಹಕ್ಕುತ್ಯಾಗ", "Disclaimer")}</Link>
+        {" · "}
+        <Link href="/delete-account" className="hover:text-primary hover:underline">{t("ಖಾತೆ ಅಳಿಸಿ", "Delete account")}</Link>
       </p>
     </div>
   );

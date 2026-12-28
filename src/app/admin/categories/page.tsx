@@ -6,6 +6,7 @@ import { Plus, Pencil, Trash2, ChevronDown, ChevronRight, Tag, X, Check, ArrowUp
 import LeafLoader, { LeafDots, LoadingBlock } from "@/components/LeafLoader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useUnlockPayments } from "@/lib/useUnlockPayments";
 
 // ─── Form State ──────────────────────────────────────────
 
@@ -108,6 +109,7 @@ const FIELD_CATALOG: { label: string; keys: { key: string; label: string }[] }[]
 // ─── Component ───────────────────────────────────────────
 
 export default function AdminCategoriesPage() {
+  const { enabled: paymentsEnabled } = useUnlockPayments();
   const [categories, setCategories] = useState<AdminCategoryResponse[]>([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
@@ -727,9 +729,14 @@ export default function AdminCategoriesPage() {
                 </button>
                 <div>
                   <span className="text-sm text-foreground">{form.isFree ? "Free contact" : "Paid contact"}</span>
-                  <p className="text-xs text-muted-foreground">{form.isFree ? "Contact shown for free, no payment" : "Users pay to unlock contact"}</p>
+                  <p className="text-xs text-muted-foreground">{form.isFree ? "Contact shown for free, no payment" : paymentsEnabled ? "Users pay to unlock contact" : "Inactive: paid unlock is off, so contact is free for everyone for now"}</p>
                 </div>
               </div>
+              {!paymentsEnabled && (
+                <p className="text-xs text-muted-foreground bg-muted rounded-lg px-3 py-2">
+                  Inactive: paid unlock is off. The free/paid setting and unlock price below are saved but have no effect until paid unlock is switched on.
+                </p>
+              )}
 
               {/* Unlock price (₹) — only for paid categories. Entered in rupees,
                   stored in paise. Blank = use the global default price. */}
@@ -741,6 +748,7 @@ export default function AdminCategoriesPage() {
                   <Input
                     type="number"
                     inputMode="numeric"
+                    disabled={!paymentsEnabled}
                     value={form.unlockPrice != null ? String(form.unlockPrice / 100) : ""}
                     onChange={(e) => {
                       const rupees = e.target.value.replace(/[^0-9]/g, "");

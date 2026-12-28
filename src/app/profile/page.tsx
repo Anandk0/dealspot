@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { ChevronRight, ListOrdered, Heart, Settings, HelpCircle, Info, LogOut, Edit, MapPin, User } from "lucide-react";
+import { ChevronRight, ListOrdered, Heart, Settings, HelpCircle, Info, Trash2, LogOut, Edit, MapPin, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppLayout from "@/components/AppLayout";
@@ -14,6 +14,7 @@ const menuItems = [
   { href: "/settings", icon: Settings, label: "ಸೆಟ್ಟಿಂಗ್ಸ್", labelEn: "Settings" },
   { href: "/help", icon: HelpCircle, label: "ಸಹಾಯ", labelEn: "Help & Support" },
   { href: "/about", icon: Info, label: "ನಮ್ಮ ಬಗ್ಗೆ", labelEn: "About Us" },
+  { href: "/profile/delete-account", icon: Trash2, label: "ಖಾತೆ ಅಳಿಸಿ", labelEn: "Delete Account" },
 ];
 
 export default function ProfilePage() {

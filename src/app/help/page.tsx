@@ -2,6 +2,7 @@
 import { Phone, Mail, MessageCircle } from "lucide-react";
 import AppLayout from "@/components/AppLayout";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { useUnlockPayments } from "@/lib/useUnlockPayments";
 
 const SUPPORT_PHONE = "+91 87227 27151";
 const SUPPORT_PHONE_DIAL = "+918722727151";
@@ -9,7 +10,7 @@ const SUPPORT_EMAIL = "dealspotconnect.official@gmail.com";
 const UNLOCK_PRICE_PAISE = Number(process.env.NEXT_PUBLIC_UNLOCK_PRICE_PAISE) || 0;
 const UNLOCK_PRICE_DISPLAY = UNLOCK_PRICE_PAISE > 0 ? `₹${UNLOCK_PRICE_PAISE / 100}` : "—";
 
-const faqItems = [
+const buildFaq = (paymentsEnabled: boolean) => [
   { q: "ಲಿಸ್ಟಿಂಗ್ ಹೇಗೆ ಹಾಕುವುದು?", a: "ಹೋಮ್ ಪೇಜ್‌ನಲ್ಲಿ '+' ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ, ವಿಭಾಗ ಆಯ್ಕೆಮಾಡಿ, ವಿವರ ನಮೂದಿಸಿ." },
   { q: "ಕಾಂಟ್ಯಾಕ್ಟ್ ಅನ್‌ಲಾಕ್ ಹೇಗೆ?", a: `ಜಾಹೀರಾತಿನಲ್ಲಿ 'ಕಾಂಟ್ಯಾಕ್ಟ್ ನೋಡಿ' ಕ್ಲಿಕ್ ಮಾಡಿ, ${UNLOCK_PRICE_DISPLAY} ಪಾವತಿಸಿ.` },
   { q: "ಜಾಹೀರಾತು ಉಚಿತವೇ?", a: "ಮೊದಲ 3 ಜಾಹೀರಾತು ಉಚಿತ. ನಂತರ ಶುಲ್ಕ ಅನ್ವಯಿಸಬಹುದು." },
@@ -17,6 +18,8 @@ const faqItems = [
 ];
 
 export default function HelpPage() {
+  const { enabled: paymentsEnabled } = useUnlockPayments();
+  const faqItems = buildFaq(paymentsEnabled);
   return (
     <AppLayout>
       <div className="max-w-4xl mx-auto px-4 py-5 sm:p-6 pb-28 lg:pb-8">

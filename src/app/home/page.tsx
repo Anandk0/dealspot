@@ -515,6 +515,7 @@ export default function HomePage() {
             <Link href="/about" className="hover:text-primary">{lang === "en" ? "About us" : "ನಮ್ಮ ಬಗ್ಗೆ"}</Link>
             <Link href="/terms" className="hover:text-primary">{lang === "en" ? "Terms and conditions" : "ನಿಯಮಗಳು ಮತ್ತು ಷರತ್ತುಗಳು"}</Link>
             <Link href="/privacy" className="hover:text-primary">{lang === "en" ? "Privacy policy" : "ಗೌಪ್ಯತಾ ನೀತಿ"}</Link>
+            <Link href="/delete-account" className="hover:text-primary">{lang === "en" ? "Delete account" : "ಖಾತೆ ಅಳಿಸಿ"}</Link>
           </div>
 
           <p className="text-center text-xs text-muted-foreground">

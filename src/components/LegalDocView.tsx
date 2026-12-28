@@ -50,6 +50,9 @@ export default function LegalDocView({ doc }: { doc: LegalDocKey }) {
               {t(LEGAL_DOCS[k].title.kn, LEGAL_DOCS[k].title.en)}
             </Link>
           ))}
+          <Link href="/delete-account" className="px-3 py-1.5 rounded-lg text-sm border border-border text-foreground hover:bg-muted/50">
+            {t("ಖಾತೆ ಅಳಿಸಿ", "Delete account")}
+          </Link>
         </nav>
         <article className="bg-card rounded-2xl p-6 sm:p-8 border border-border" lang={lang}>
           <h1 className="text-2xl font-semibold text-foreground mb-1" data-testid="legal-title">{t(d.title.kn, d.title.en)}</h1>

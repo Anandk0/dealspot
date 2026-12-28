@@ -38,11 +38,7 @@ export default function SettingsPage() {
   };
 
   const handleDeleteAccount = () => {
-    const subject = encodeURIComponent("Account Deletion Request");
-    const body = encodeURIComponent(
-      `Hello Dealspot team,\n\nI would like to delete my account.\n\nName: ${user?.name || ""}\nPhone: ${user?.phone || ""}\nEmail: ${user?.email || ""}\n\nPlease remove my account and all my data.\n\nThank you.`
-    );
-    window.location.href = `mailto:dealspotconnect.official@gmail.com?subject=${subject}&body=${body}`;
+    router.push("/profile/delete-account");
   };
 
   return (
@@ -115,6 +111,11 @@ export default function SettingsPage() {
           <Link href="/disclaimer" className="flex items-center gap-3.5 px-4 py-4 sm:px-5 hover:bg-muted/50 transition-colors border-b border-border">
             <FileText size={20} className="text-muted-foreground shrink-0" />
             <span className="flex-1 text-sm font-medium text-foreground">{t("ಹಕ್ಕುತ್ಯಾಗ", "Disclaimer")}</span>
+            <ChevronRight size={18} className="text-muted-foreground shrink-0" />
+          </Link>
+          <Link href="/delete-account" className="flex items-center gap-3.5 px-4 py-4 sm:px-5 hover:bg-muted/50 transition-colors border-b border-border">
+            <FileText size={20} className="text-muted-foreground shrink-0" />
+            <span className="flex-1 text-sm font-medium text-foreground">{t("ಖಾತೆ ಅಳಿಸುವ ಮಾಹಿತಿ", "Account deletion info")}</span>
             <ChevronRight size={18} className="text-muted-foreground shrink-0" />
           </Link>
           <Link href="/about" className="flex items-center gap-3.5 px-4 py-4 sm:px-5 hover:bg-muted/50 transition-colors border-b border-border">

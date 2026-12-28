@@ -6,6 +6,7 @@ import { Phone, Lock, CheckCircle2, User } from "lucide-react";
 import LeafLoader, { LeafDots } from "@/components/LeafLoader";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useUnlockPayments } from "@/lib/useUnlockPayments";
 import { toast } from "sonner";
 
 declare global {
@@ -47,6 +48,9 @@ const UNLOCK_PRICE_RUPEES = UNLOCK_PRICE_PAISE > 0 ? UNLOCK_PRICE_PAISE / 100 : 
 
 export default function ContactUnlockModal({ listingId, onUnlocked }: Props) {
   const { isLoggedIn, user } = useAuth();
+  // Paid unlock is off unless the backend says otherwise; while off, every
+  // listing is free and no price, payment script or paid dialog is used.
+  const { enabled: paymentsEnabled } = useUnlockPayments();
   const [unlocked, setUnlocked] = useState(false);
   const [isFree, setIsFree] = useState(false);
   // For free listings we hold the phone but only reveal it after the user clicks.
@@ -83,23 +87,24 @@ export default function ContactUnlockModal({ listingId, onUnlocked }: Props) {
       .catch(() => {})
       .finally(() => setChecking(false));
 
-    // If price not set from env, try fetching from API
-    if (!UNLOCK_PRICE_RUPEES) {
+    // If price not set from env, try fetching from API (paid mode only)
+    if (paymentsEnabled && !UNLOCK_PRICE_RUPEES) {
       api.getUnlockPrice()
         .then((res) => setPrice(res.amount / 100))
         .catch(() => {}); // price stays null, UI shows loading
     }
-  }, [listingId, isLoggedIn]);
+  }, [listingId, isLoggedIn, paymentsEnabled]);
 
   // Load Razorpay script
   useEffect(() => {
+    if (!paymentsEnabled) return;
     if (document.getElementById("razorpay-script")) return;
     const script = document.createElement("script");
     script.id = "razorpay-script";
     script.src = "https://checkout.razorpay.com/v1/checkout.js";
     script.async = true;
     document.body.appendChild(script);
-  }, []);
+  }, [paymentsEnabled]);
 
   const handleUnlock = async () => {
     if (!isLoggedIn) {
@@ -162,7 +167,7 @@ export default function ContactUnlockModal({ listingId, onUnlocked }: Props) {
   const priceDisplay = price ? `₹${price}` : "...";
 
   // Show the full contact card once revealed: paid-and-unlocked, or free-and-clicked.
-  if ((unlocked || (isFree && freeUnlocked)) && (phone || contact)) {
+  if ((unlocked || ((isFree || !paymentsEnabled) && freeUnlocked)) && (phone || contact)) {
     const name = contact?.name;
     const mobile = contact?.mobile || phone;
     const whatsapp = contact?.whatsapp;
@@ -172,7 +177,7 @@ export default function ContactUnlockModal({ listingId, onUnlocked }: Props) {
         <div className="text-center">
           <CheckCircle2 className="mx-auto mb-1 text-primary" strokeWidth={1.5} size={24} />
           <p className="text-sm text-primary font-medium">
-            {isFree ? "ಉಚಿತ ಕಾಂಟ್ಯಾಕ್ಟ್ (Free Contact)" : "ಕಾಂಟ್ಯಾಕ್ಟ್ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ (Unlocked)"}
+            {isFree || !paymentsEnabled ? "ಉಚಿತ ಕಾಂಟ್ಯಾಕ್ಟ್ (Free Contact)" : "ಕಾಂಟ್ಯಾಕ್ಟ್ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ (Unlocked)"}
           </p>
         </div>
 
@@ -235,9 +240,13 @@ export default function ContactUnlockModal({ listingId, onUnlocked }: Props) {
     );
   }
 
-  // Free listing that hasn't been revealed yet — show an "Unlock for Free" button.
-  if (isFree) {
+  // Free listing (or paid unlock switched off) that hasn't been revealed yet — show an "Unlock for Free" button.
+  if (isFree || !paymentsEnabled) {
     const handleFreeUnlock = () => {
+      if (!isLoggedIn) {
+        toast.error("ದಯವಿಟ್ಟು ಮೊದಲು ಲಾಗಿನ್ ಮಾಡಿ (Please login first)");
+        return;
+      }
       // Persist the free unlock so it stays unlocked for this user next time.
       setLoading(true);
       api.freeUnlock(listingId)
@@ -247,7 +256,7 @@ export default function ContactUnlockModal({ listingId, onUnlocked }: Props) {
           setFreeUnlocked(true);
           onUnlocked?.();
         })
-        .catch(() => toast.error("ಸಂಪರ್ಕ ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ (Failed to load contact)"))
+        .catch((err: unknown) => toast.error(err instanceof Error && err.message ? err.message : "ಸಂಪರ್ಕ ಪಡೆಯಲು ವಿಫಲವಾಗಿದೆ (Failed to load contact)"))
         .finally(() => setLoading(false));
     };
 

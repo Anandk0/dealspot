@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { api, type RevenueStats, type TransactionData, type PagedResponse } from "@/lib/api";
 import LeafLoader from "@/components/LeafLoader";
 import { useAdminGuard } from "@/lib/useAdminGuard";
+import { useUnlockPayments } from "@/lib/useUnlockPayments";
 
 // Category colors for charts
 // One accent in decreasing strength, so the chart stays single-hue.
@@ -29,6 +30,7 @@ function getDefaultDateRange() {
 
 export default function RevenuePage() {
   const { isAuthorized, isLoading: guardLoading } = useAdminGuard("ADMIN");
+  const { enabled: paymentsEnabled } = useUnlockPayments();
 
   const [activeTab, setActiveTab] = useState<"overview" | "transactions">("overview");
   const [dateRange, setDateRange] = useState(getDefaultDateRange);
@@ -108,6 +110,11 @@ export default function RevenuePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
         <h1 className="text-2xl font-semibold text-foreground">Revenue & analytics</h1>
+        {!paymentsEnabled && (
+          <p className="text-xs text-muted-foreground bg-muted rounded-lg px-3 py-2">
+            Payments are off: contact unlock is free. This page shows past payments only.
+          </p>
+        )}
         <div className="flex items-center gap-2 flex-wrap">
           <input
             type="date"

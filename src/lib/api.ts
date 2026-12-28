@@ -573,6 +573,11 @@ class ApiClient {
     }>(`/api/payments/unlock/free/${listingId}`, { method: "POST" });
   }
 
+  // Permanently delete the signed-in user's account. Send `password` OR `phoneVerificationToken`.
+  async deleteAccount(body: { password?: string; phoneVerificationToken?: string; confirmText: string }) {
+    return this.request<{ deleted: boolean; message: string }>("/api/users/me/delete", { method: "POST", body: JSON.stringify(body) });
+  }
+
   // ─── Health ─────────────────────────────────────────────
   async health() {
     return this.request<{ status: string }>("/api/health");
@@ -634,7 +639,7 @@ class ApiClient {
 
   // Public client config flags (no auth). Currently just the agent/referral toggle.
   async getPublicConfig() {
-    return this.request<{ referralSystemEnabled: boolean }>("/api/config");
+    return this.request<{ referralSystemEnabled: boolean; unlockPaymentsEnabled?: boolean }>("/api/config");
   }
 
   async adminUpdateSettings(settings: Record<string, string>) {
@@ -959,6 +964,7 @@ export interface UserData {
   district?: string;
   profileImage?: string;
   role?: string;
+  hasPassword?: boolean;
   createdAt: string;
 }
 

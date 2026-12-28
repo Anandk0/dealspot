@@ -7,9 +7,11 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAdminGuard } from "@/lib/useAdminGuard";
+import { useUnlockPayments } from "@/lib/useUnlockPayments";
 
 export default function SettingsPage() {
   const { isAuthorized, isLoading: guardLoading } = useAdminGuard("SUPER_ADMIN");
+  const { enabled: paymentsEnabled } = useUnlockPayments();
 
   const [settings, setSettings] = useState<Record<string, string>>({
     contact_unlock_price: "",
@@ -94,6 +96,7 @@ export default function SettingsPage() {
           <Input
             type="number"
             min="0"
+            disabled={!paymentsEnabled}
             value={settings.contact_unlock_price}
             onChange={(e) =>
               setSettings({ ...settings, contact_unlock_price: e.target.value })
@@ -106,6 +109,11 @@ export default function SettingsPage() {
               ? `${settings.contact_unlock_price} paise = ₹${priceInRupees}`
               : "Enter price in paise (100 paise = ₹1)"}
           </p>
+          {!paymentsEnabled && (
+            <p className="text-xs text-muted-foreground bg-muted rounded-lg px-3 py-2">
+              Inactive: paid unlock is off. Contact unlock is free for everyone, so this price is not used.
+            </p>
+          )}
         </div>
 
         {/* Max Images per Listing */}
